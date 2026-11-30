@@ -25,15 +25,24 @@ public class CartProduct {
     public void incrementQuantityInCart(int quantity) {
         quantityInCart += quantity;
         totalPrice += assosiatedProduct.getProductPrice() * (1 - assosiatedProduct.getProductDiscountPercent() / 100);
+        // Quantity increases correctly, but the total price increases by only one unit’s price
     }
 
     public void decrementQuantityInCart(int quantity, Collection<CartProduct> cartProducts) {
         quantityInCart -= quantity;
-        totalPrice -= assosiatedProduct.getProductPrice() * (1 - assosiatedProduct.getProductDiscountPercent() / 100)
+        totalPrice -= assosiatedProduct.getProductPrice() 
+                * (1 - assosiatedProduct.getProductDiscountPercent() / 100)
                 * quantityInCart;
         //Handle scenario where quantity = 0
         if (quantityInCart == 0)
             removeCartProduct(cartProducts);
+
+        /*
+        Suppose the cart contains 4 items, and the user remove 1:
+        - quantity is 1: the number being removed.
+        - After the first line, quantityInCart is 3: the number remaining.
+        - The second line subtracts the price of 3 items, although the user removed only 1. 
+        */
     }
 
     public void removeCartProduct(Collection<CartProduct> cartProducts) {
