@@ -39,28 +39,28 @@ class ProductCategoryRegistryTest {
     @ValueSource(ints = {-1, 0, 3, 4})
     void rejectsInvalidAndReservedOptions(int option) {
         assertThrows(IllegalArgumentException.class,
-                () -> new ProductCategoryRegistry(List.of(new Definition("X", option))));
+                () -> new ProductCategoryRegistry(List.of(new StubDefinition("X", option))));
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", " "})
     void rejectsBlankCodes(String code) {
         assertThrows(IllegalArgumentException.class,
-                () -> new ProductCategoryRegistry(List.of(new Definition(code, 5))));
+                () -> new ProductCategoryRegistry(List.of(new StubDefinition(code, 5))));
     }
 
     @Test
     void rejectsCaseInsensitiveDuplicateCodes() {
         assertThrows(IllegalArgumentException.class,
                 () -> new ProductCategoryRegistry(List.of(
-                        new Definition("PC", 1), new Definition("pc", 5))));
+                        new StubDefinition("PC", 1), new StubDefinition("pc", 5))));
     }
 
     @Test
     void rejectsDuplicateOptions() {
         assertThrows(IllegalArgumentException.class,
                 () -> new ProductCategoryRegistry(List.of(
-                        new Definition("PC", 1), new Definition("CAM", 1))));
+                        new StubDefinition("PC", 1), new StubDefinition("CAM", 1))));
     }
 
     @Test
@@ -76,23 +76,41 @@ class ProductCategoryRegistryTest {
     @Test
     void newCategoryCanBeRegisteredAndFilteredWithoutChangingSharedCode() {
         // A hypothetical category exists only in this test, not in the application.
-        Definition phone = new Definition("PHONE", 5);
+        StubDefinition phone = new StubDefinition("PHONE", 5);
         ProductCategoryRegistry registry = new ProductCategoryRegistry(List.of(
                 new ComputerCategoryDefinition(), new CameraCategoryDefinition(), phone));
-        Product product;
-        try (Scanner input = new Scanner("")) {
-            product = phone.create(new ProductCommonData("Phone", "Test", 0, 1, 100), input);
-        }
+        Product product = phone.create(
+                new ProductCommonData("Phone", "Test", 0, 1, 100), new Scanner(""));
         Collection<Product> products = new Collection<>();
         products.addCollectable(product);
 
-        assertSame(phone, registry.findByFilterOption(5).orElseThrow());
-        assertSame(product, FilteredProducts.byCategory(products, "PHONE")
+        // == checks that the very same objects are returned.
+        assertTrue(phone == registry.findByFilterOption(5).orElseThrow());
+        assertTrue(product == FilteredProducts.byCategory(products, "PHONE")
                 .getCollection().get(0));
         assertTrue(FilteredProducts.byCategory(products, "PC").getCollection().isEmpty());
     }
 
-    private record Definition(String code, int filterOption) implements ProductCategoryDefinition {
+    // Hand-written stub: returns fixed data and never reads the scanner.
+    private static class StubDefinition implements ProductCategoryDefinition {
+        private final String code;
+        private final int filterOption;
+
+        StubDefinition(String code, int filterOption) {
+            this.code = code;
+            this.filterOption = filterOption;
+        }
+
+        @Override
+        public String code() {
+            return code;
+        }
+
+        @Override
+        public int filterOption() {
+            return filterOption;
+        }
+
         @Override
         public String filterLabel() {
             return code;

@@ -33,9 +33,9 @@ class FilteredProductsTest {
         Collection<Product> cameras = FilteredProducts.byCategory(products, "CAM");
 
         assertEquals(1, computers.getCollection().size());
-        assertSame(computer, computers.getCollection().get(0));
+        assertTrue(computer == computers.getCollection().get(0));
         assertEquals(1, cameras.getCollection().size());
-        assertSame(camera, cameras.getCollection().get(0));
+        assertTrue(camera == cameras.getCollection().get(0));
         assertTrue(FilteredProducts.byCategory(products, "UNKNOWN").getCollection().isEmpty());
     }
 
@@ -54,6 +54,6 @@ class FilteredProductsTest {
         Collection<Product> result = FilteredProducts.byRatingRange(products, 4, 4);
 
         assertEquals(1, result.getCollection().size());
-        assertSame(camera, result.getCollection().get(0));
+        assertTrue(camera == result.getCollection().get(0));
     }
 }
