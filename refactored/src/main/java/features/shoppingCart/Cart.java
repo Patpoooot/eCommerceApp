@@ -24,19 +24,31 @@ public class Cart {
     }
 
     public void addToCart(Product product, int quantity) {
-        // Check if the product is already in the cart
+        if (quantity <= 0) {
+            throw new IllegalArgumentException(
+                    "Quantity to add must be greater than zero.");
+        }
+
         CartProduct existingProduct = findProductInCart(product);
+        int currentQuantity = existingProduct == null
+                ? 0
+                : existingProduct.getQuantityInCart();
+
+        // Include units already in the cart.
+        if ((long) currentQuantity + quantity > product.getProductQuantity()) {
+            throw new IllegalArgumentException(
+                    "Not enough quantity in stock.");
+        }
 
         if (existingProduct != null) {
-            // Product is already in the cart, update the quantity
             existingProduct.incrementQuantityInCart(quantity);
-            totalPrice += existingProduct.getAssosiatedProduct().getProductPrice()
-                    * (1 - existingProduct.getAssosiatedProduct().getProductDiscountPercent() / 100) * quantity;
+            totalPrice += product.getProductPrice()
+                    * (1 - product.getProductDiscountPercent() / 100)
+                    * quantity;
         } else {
-            // Product is not in the cart, add a new CartProduct
             CartProduct productToAdd = new CartProduct(product, quantity);
             cartItems.addCollectable(productToAdd);
-            totalPrice = totalPrice + productToAdd.getTotalPrice();
+            totalPrice += productToAdd.getTotalPrice();
         }
     }
 
