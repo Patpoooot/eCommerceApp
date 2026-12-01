@@ -1,8 +1,8 @@
 package features.userAuth;
 
+import features.console.menu.CustomerMenu;
 import java.util.Scanner;
 import features.console.product.ProductCategoryRegistry;
-import features.console.menu.CustomerMenu;
 
 import java.util.Random;
 import features.orderProcessing.PaymentCheckout;
@@ -246,117 +246,10 @@ public class Customer extends User {
         return choice;
     }
 
-    public int customerShoppingPage(int userIndex, Collection<Product> products) {
-        System.out.println(
-                "Welcome to the showroom ,You can choose to search for products or apply filters for auto searching");
-
-        boolean isValidChoice = false;
-        int choice = -1;
-        while (!isValidChoice) {
-
-            System.out.println("1)Search for a specific product: ");
-            System.out.println("2)Apply filters for auto-searching");
-            System.out.println("3) view all products");
-            System.out.println("4) go back");
-            choice = sc.nextInt();
-            sc.nextLine();
-            if (!(choice != 1 && choice != 2 && choice != 3 && choice != 4))
-                isValidChoice = true;
-        }
-        int promptToAddToCart;
-        int promptToviewProductRatings;
-        switch (choice) {
-
-            case 3:
-                products.listCollection();
-                promptToviewProductRatings = viewProductRatingsInterface(products);
-                promptToAddToCart = addToCartInterface(products);
-
-                break;
-            case 1:
-                String searchInput = "";
-                System.out.println("Enter the label for the product you're looking for");
-                searchInput = sc.nextLine();
-                Product foundProduct = SearchProduct.search(searchInput, products);
-                if (foundProduct == null)
-                    System.out.println("No product(s) found");
-                else {
-                    foundProduct.productInfo();
-
-                    promptToviewProductRatings = viewProductRatingsInterface(foundProduct);
-                    promptToAddToCart = addToCartInterface(foundProduct);
-                }
-                break;
-            case 2:
-                System.out.println("Choose filter options:");
-                System.out.println("1) Computers only");
-                System.out.println("2) Cameras only");
-                System.out.println("3) Price range");
-                System.out.println("4) Ratings");
-
-                int filterChoice = sc.nextInt();
-                sc.nextLine(); // Consume the newline character
-
-                Collection<Product> filteredProducts = null; // Initialize the variable
-
-                switch (filterChoice) {
-                    case 1:
-                        // Filter by category (Computers only)
-                        filteredProducts = FilteredProducts.filteredProducts(products, 1, 0, 0, 0, 0);
-                        break;
-                    case 2:
-                        // Filter by category (Cameras only)
-                        filteredProducts = FilteredProducts.filteredProducts(products, 2, 0, 0, 0, 0);
-                        break;
-                    case 3:
-                        // Filter by price range
-                        System.out.println("Enter minimum price:");
-                        float minPrice = sc.nextFloat();
-                        sc.nextLine(); // Consume the newline character
-
-                        System.out.println("Enter maximum price:");
-                        float maxPrice = sc.nextFloat();
-                        sc.nextLine(); // Consume the newline character
-
-                        filteredProducts = FilteredProducts.filteredProducts(products, 3, minPrice, maxPrice, 0, 0);
-                        // int doesUserAddToCartResult = addToCartInterface(filteredProducts);
-                        break;
-                    case 4:
-                        // Filter by ratings
-                        System.out.println("Enter minimum stars average:");
-                        float minStars = sc.nextFloat();
-                        sc.nextLine(); // Consume the newline character
-
-                        System.out.println("Enter maximum stars average:");
-                        float maxStars = sc.nextFloat();
-                        sc.nextLine(); // Consume the newline character
-
-                        filteredProducts = FilteredProducts.filteredProducts(products, 4, 0, 0, minStars, maxStars);
-                        // int doesUserAddToCartResult = addToCartInterface(filteredProducts);
-                        break;
-                    default:
-                        System.out.println("Invalid filter choice.");
-                        break;
-                }
-
-                if (filteredProducts == null)
-                    System.out.println("No product(s) found");
-                else {
-                    filteredProducts.listCollection();
-
-                    promptToviewProductRatings = viewProductRatingsInterface(filteredProducts);
-                    promptToAddToCart = addToCartInterface(filteredProducts);
-                }
-                break;
-            case 4:
-                System.out.println("Going back");
-                break;
-            default:
-                System.out.println("Invalid choice");
-                break;
-        }
-
-        return choice;
+    public int customerShoppingPage(int userIndex, Collection<Product> products,
+            ProductCategoryRegistry categories) {
+        CustomerMenu menu = new CustomerMenu(this, customerCart, sc);
+        return menu.showShoppingPage(products, categories);
     }
 
     public int customerCartInterface(int userIndex) {
@@ -374,7 +267,8 @@ public class Customer extends User {
         return 0;
     }
 
-    public boolean customerNavigation(int userIndex, Collection<Product> products, ProductCategoryRegistry categories) {
+    public boolean customerNavigation(int userIndex, Collection<Product> products,
+            ProductCategoryRegistry categories) {
         boolean logout = false;
         boolean shouldGoBack = false;
 
@@ -392,7 +286,7 @@ public class Customer extends User {
                     break;
                 case 1:
 
-                    customerShoppingPageResult = customerShoppingPage(userIndex, products);
+                    customerShoppingPageResult = customerShoppingPage(userIndex, products, categories);
 
                     break;
                 case 2:
