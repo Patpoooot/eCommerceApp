@@ -1,4 +1,8 @@
 import java.util.Scanner;
+import java.util.List;
+import features.console.product.ProductCategoryRegistry;
+import features.console.product.ComputerCategoryDefinition;
+import features.console.product.CameraCategoryDefinition;
 import features.userAuth.User;
 import features.productManagement.Camera;
 import features.productManagement.Computer;
@@ -10,6 +14,8 @@ import features.userAuth.Admin;
 
 public class App {
     public static void main(String[] args) {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
         int authResult;
         boolean isLoggedOut = false;
         Collection<User> usersDataBase = new Collection<User>();
@@ -34,10 +40,10 @@ public class App {
                     User loggedInUser = usersDataBase.getCollection().get(authResult);
                     if (loggedInUser.getUserAccessLevel() == 1) {
                         isLoggedOut = ((Admin) loggedInUser).adminNavigation(authResult, usersDataBase,
-                                productsDataBase);
+                                productsDataBase, categories);
                     } else {
                         isLoggedOut = ((Customer) loggedInUser).customerNavigation(authResult,
-                                productsDataBase);
+                                productsDataBase, categories);
                     }
                 } catch (Exception e) {
                     // Handle the exception (e.g., print an error message)

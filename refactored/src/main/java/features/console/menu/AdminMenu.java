@@ -3,6 +3,7 @@ package features.console.menu;
 import features.userAuth.Admin;
 import features.userAuth.User;
 import java.util.Scanner;
+import features.console.product.ProductCategoryRegistry;
 import features.productManagement.Product;
 import features.utilityClasses.Collection;
 
@@ -12,12 +13,12 @@ public class AdminMenu {
     private final UserModerationMenu moderationMenu;
     private final ProductManagementMenu productMenu;
 
-    public AdminMenu(Admin admin, Scanner sc) {
+    public AdminMenu(Admin admin, Scanner sc, ProductCategoryRegistry categories) {
         this.admin = admin;
         this.sc = sc;
         // Both screens use the existing scanner; neither closes it.
         this.moderationMenu = new UserModerationMenu(admin, sc);
-        this.productMenu = new ProductManagementMenu(admin, sc);
+        this.productMenu = new ProductManagementMenu(admin, sc, categories);
     }
 
     public boolean adminNavigation(int userIndex, Collection<User> users,
@@ -28,7 +29,7 @@ public class AdminMenu {
                     moderationMenu.adminDashBoardModeration(users);
                     break;
                 case 2:
-                    productMenu.adminDashBoardProductManagement(userIndex, products);
+                    productMenu.adminDashBoardProductManagement(products);
                     break;
                 default:
                     break;

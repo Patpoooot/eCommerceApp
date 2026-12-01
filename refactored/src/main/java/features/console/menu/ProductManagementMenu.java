@@ -1,109 +1,103 @@
 package features.console.menu;
+
 import features.userAuth.Admin;
 import java.util.Scanner;
-import features.productManagement.Camera;
-import features.productManagement.Computer;
+import features.console.product.ProductCategoryDefinition;
+import features.console.product.ProductCategoryRegistry;
+import features.console.product.ProductCommonData;
 import features.productManagement.Product;
 import features.utilityClasses.Collection;
+
 public class ProductManagementMenu {
     private final Admin admin;
     private final Scanner sc;
-    public ProductManagementMenu(Admin admin, Scanner sc) { this.admin = admin; this.sc = sc; }
-    public void adminDashBoardProductManagement(int userIndex, Collection<Product> products) {
+    private final ProductCategoryRegistry categories;
+
+    public ProductManagementMenu(Admin admin, Scanner sc, ProductCategoryRegistry categories) {
+        this.admin = admin;
+        this.sc = sc;
+        this.categories = categories;
+    }
+
+    public void adminDashBoardProductManagement(Collection<Product> products) {
         System.out.println("Admin " + admin.getUserID() + " Dashboard/ProductManagement section");
-        boolean isValidChoice = false;
-        int choice = -1;
-        while (!isValidChoice) {
+        while (true) {
             System.out.println("1) List all products in the database");
             System.out.println("2) Remove a product");
             System.out.println("3) Add a new product");
             System.out.println("4) Modify a product");
             System.out.println("5) Go back");
-            choice = sc.nextInt();
-            sc.nextLine(); // Consume the newline character
-
+            int choice = sc.nextInt();
+            sc.nextLine();
             switch (choice) {
                 case 1:
                     products.listCollection();
-                    isValidChoice = true;
-                    break;
+                    return;
                 case 2:
-                    System.out.println("Type Product's ID to remove");
-                    int productIdToRemove = sc.nextInt();
-                    sc.nextLine(); // Consume the newline character
-                    products.removeCollectable(
-                            products.getCollection().get(products.findProductById(productIdToRemove)));
-                    isValidChoice = true;
-                    break;
+                    removeSelectedProduct(products);
+                    return;
                 case 3:
-                    System.out.println("Adding a new product:");
-
-                    System.out.print("Enter product label: ");
-                    String label = sc.nextLine();
-
-                    System.out.print("Enter product description: ");
-                    String description = sc.nextLine();
-
-                    System.out.print("Enter discount percentage: ");
-                    float discount = sc.nextFloat();
-                    sc.nextLine(); // Consume the newline character
-
-                    System.out.print("Enter quantity in stock: ");
-                    int quantity = sc.nextInt();
-                    sc.nextLine(); // Consume the newline character
-
-                    System.out.print("Enter price: ");
-                    float price = sc.nextFloat();
-                    sc.nextLine(); // Consume the newline character
-
-                    System.out.print("Enter product category (PC or CAM): ");
-                    String category = sc.nextLine();
-
-                    Product newProduct;
-
-                    if (category.equalsIgnoreCase("PC")) {
-                        System.out.print("Enter CPU: ");
-                        String cpu = sc.nextLine();
-
-                        System.out.print("Enter GPU: ");
-                        String gpu = sc.nextLine();
-
-                        System.out.print("Enter RAM: ");
-                        String ram = sc.nextLine();
-
-                        newProduct = new Computer(label, description, discount, quantity, price, cpu, gpu, ram);
-                    } else if (category.equalsIgnoreCase("CAM")) {
-                        System.out.print("Enter camera brand: ");
-                        String brand = sc.nextLine();
-
-                        System.out.print("Enter camera lens: ");
-                        String lens = sc.nextLine();
-
-                        newProduct = new Camera(label, description, discount, quantity, price, brand, lens);
-                    } else {
-                        System.out.println("Invalid category. Please choose either PC or CAM.");
-                        break;
+                    // Unknown categories repeat this dashboard, as before.
+                    if (promptForNewProduct(products)) {
+                        return;
                     }
-
-                    products.addCollectable(newProduct);
-                    System.out.println("Product added successfully!");
-                    isValidChoice = true;
                     break;
                 case 4:
-                    System.out.println("Enter product ID to modify");
-                    int productIdToModify = sc.nextInt();
-                    sc.nextLine(); // Consume the newline character
-                    products.getCollection().get(products.findProductById(productIdToModify)).modifyCollectable();
-                    isValidChoice = true;
-                    break;
+                    modifySelectedProduct(products);
+                    return;
                 case 5:
-                    isValidChoice = true;
-                    break;
+                    return;
                 default:
                     System.out.println("Invalid choice");
                     break;
             }
         }
-        return;
+    }
+
+    private void removeSelectedProduct(Collection<Product> products) {
+        System.out.println("Type Product's ID to remove");
+        int productId = sc.nextInt();
+        sc.nextLine();
+        products.removeCollectable(products.getCollection().get(products.findProductById(productId)));
+    }
+
+    private void modifySelectedProduct(Collection<Product> products) {
+        System.out.println("Enter product ID to modify");
+        int productId = sc.nextInt();
+        sc.nextLine();
+        products.getCollection().get(products.findProductById(productId)).modifyCollectable();
+    }
+
+    private boolean promptForNewProduct(Collection<Product> products) {
+        System.out.println("Adding a new product:");
+        ProductCommonData data = readCommonProductData();
+        System.out.print("Enter product category (" + categories.categoryCodes() + "): ");
+        String code = sc.nextLine();
+        ProductCategoryDefinition definition = categories.findByCode(code).orElse(null);
+        if (definition == null) {
+            System.out.println("Invalid category. Please choose either "
+                    + categories.categoryCodes() + ".");
+            return false;
+        }
+        products.addCollectable(definition.create(data, sc));
+        System.out.println("Product added successfully!");
+        return true;
+    }
+
+    private ProductCommonData readCommonProductData() {
+        System.out.print("Enter product label: ");
+        String label = sc.nextLine();
+        System.out.print("Enter product description: ");
+        String description = sc.nextLine();
+        System.out.print("Enter discount percentage: ");
+        float discount = sc.nextFloat();
+        sc.nextLine();
+        System.out.print("Enter quantity in stock: ");
+        int quantity = sc.nextInt();
+        sc.nextLine();
+        System.out.print("Enter price: ");
+        float price = sc.nextFloat();
+        sc.nextLine();
+        return new ProductCommonData(label, description, discount, quantity, price);
     }
 }

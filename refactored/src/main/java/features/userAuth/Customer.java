@@ -1,6 +1,7 @@
 package features.userAuth;
 
 import java.util.Scanner;
+import features.console.product.ProductCategoryRegistry;
 import features.console.menu.CustomerMenu;
 
 import java.util.Random;
@@ -373,7 +374,7 @@ public class Customer extends User {
         return 0;
     }
 
-    public boolean customerNavigation(int userIndex, Collection<Product> products) {
+    public boolean customerNavigation(int userIndex, Collection<Product> products, ProductCategoryRegistry categories) {
         boolean logout = false;
         boolean shouldGoBack = false;
 

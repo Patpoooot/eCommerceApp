@@ -1,7 +1,8 @@
 package features.userAuth;
 
-import java.util.Scanner;
 import features.console.menu.AdminMenu;
+import java.util.Scanner;
+import features.console.product.ProductCategoryRegistry;
 import features.productManagement.Product;
 import features.utilityClasses.Collection;
 
@@ -15,8 +16,8 @@ public class Admin extends User {
     }
 
     public boolean adminNavigation(int userIndex, Collection<User> users,
-            Collection<Product> products) {
-        AdminMenu menu = new AdminMenu(this, sc);
+            Collection<Product> products, ProductCategoryRegistry categories) {
+        AdminMenu menu = new AdminMenu(this, sc, categories);
         return menu.adminNavigation(userIndex, users, products);
     }
 }
