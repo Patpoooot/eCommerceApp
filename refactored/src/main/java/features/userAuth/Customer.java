@@ -358,41 +358,8 @@ public class Customer extends User {
     }
 
     public int customerCartInterface(int userIndex) {
-        int choice = -1;
-
-        while (choice != 0) {
-            System.out.println("Customer Cart Interface:");
-            System.out.println("1. View Cart");
-            System.out.println("2. Proceed to Checkout");
-            System.out.println("0. Go back");
-
-            choice = sc.nextInt();
-            sc.nextLine(); // Consume the newline character
-
-            switch (choice) {
-                case 1:
-                    // View Cart
-                    CartMenu cartMenu = new CartMenu(customerCart, sc);
-                    int cartChoice = -1;
-                    while (cartChoice != 0) {
-                        cartChoice = cartMenu.show();
-                    }
-                    break;
-                case 2:
-                    // Proceed to Checkout
-                    // Implement checkout logic here
-                    System.out.println("Proceeding to Checkout...");
-                    PaymentCheckout.paymentMenu(customerCart, this);
-                    break;
-                case 0:
-                    System.out.println("Going back to the previous menu.");
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please try again.");
-            }
-        }
-
-        return choice;
+        CustomerMenu menu = new CustomerMenu(this, customerCart, sc);
+        return menu.showCartInterface();
     }
 
     public int customerPaymentInterface(int userIndex) {
