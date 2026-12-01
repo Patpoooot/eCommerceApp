@@ -195,61 +195,21 @@ public class AdminMenu {
     }
 
     // This navigation method is used to link between the menus 
-    public boolean adminNavigation(int userIndex, Collection<User> users, Collection<Product> products) {
-        boolean logout = false;
-        boolean shouldGoBack = false;
-
-        while (!logout /*&& !shouldGoBack*/) {
-            int loggedInWelcomeResult = adminLoggedInWelcome(userIndex);
-            int adminDashBoardResult = -1;
-            int adminDashBoardModerationResult = -1;
-            int adminDashboardProductManResult = -1;
-
-            switch (loggedInWelcomeResult) {
-                case 2:
-                    // The user chose to log out
-                    logout = true;
-                    break;
+    public boolean adminNavigation(int userIndex, Collection<User> users,
+            Collection<Product> products) {
+        while (adminLoggedInWelcome(userIndex) != 2) {
+            switch (adminDashBoardWelcome(userIndex)) {
                 case 1:
-                    adminDashBoardResult = adminDashBoardWelcome(userIndex);
-                    break;
-                default:
-                    break;
-            }
-
-            switch (adminDashBoardResult) {
-                case 1:
-                    adminDashBoardModerationResult = adminDashBoardModeration(userIndex, users);
+                    adminDashBoardModeration(userIndex, users);
                     break;
                 case 2:
-                    adminDashboardProductManResult = adminDashBoardProductManagement(userIndex, products);
+                    adminDashBoardProductManagement(userIndex, products);
                     break;
                 default:
                     break;
             }
-
-            switch (adminDashBoardModerationResult) {
-                case 3:
-                    // Go back to the admindashboard welcome management section
-                    shouldGoBack = true;
-                    break;
-                default:
-                    break;
-            }
-
-            switch (adminDashboardProductManResult) {
-                case 5:
-                    //goes back to home page
-                    shouldGoBack = true;
-                    break;
-                default:
-                    break;
-            }
-
-            // Add more switch statements or conditions for other sections as needed.
-
         }
-        return logout;
+        return true;
     }
 
 }
