@@ -98,64 +98,48 @@ public class Cart {
     }
 
     private void addQuantity() {
-        System.out.println("Enter the number of the product to add quantity first product is number 1 :");
-        int index = sc.nextInt();
-        sc.nextLine(); // consume the newline character
-
-        if (index - 1 >= 0 && index - 1 < cartItems.getCollection().size()) {
-            CartProduct selectedProduct = cartItems.getCollection().get(index - 1);
-            System.out.println("Enter the quantity to add:");
-            int quantity = sc.nextInt();
-            sc.nextLine(); // consume the newline character
-
-            // Check if the requested quantity is available in stock
-            if (quantity + selectedProduct.getQuantityInCart() <= selectedProduct.getAssosiatedProduct()
-                    .getProductQuantity()) {
-                selectedProduct.incrementQuantityInCart(quantity);
-                totalPrice += selectedProduct.getAssosiatedProduct().getProductPrice()
-                        * (1 - selectedProduct.getAssosiatedProduct().getProductDiscountPercent() / 100)
-                        * quantity;
-                System.out.println("Quantity added successfully!");
-            } else {
-                System.out.println("Not enough quantity in stock. Please choose a smaller quantity.");
-            }
-        } else {
-            System.out.println("Invalid index. No product found.");
+        System.out.println("Enter the product number (first product is 1):");
+        int index = sc.nextInt(); sc.nextLine();
+        if (index < 1 || index > cartItems.getCollection().size()) {
+            System.out.println("Invalid index. No product found."); return;
         }
+        CartProduct item = cartItems.getCollection().get(index - 1);
+        System.out.println("Enter the quantity to add:");
+        int quantity = sc.nextInt(); sc.nextLine();
+        try {
+            addToCart(item.getAssosiatedProduct(), quantity);
+            System.out.println("Quantity added successfully!");
+        } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
     }
 
     private void lowerQuantity() {
-        System.out.println("Enter the number of the product to lower quantity first product is number 1 :");
-        int index = sc.nextInt();
-        sc.nextLine(); // consume the newline character
-
-        if (index - 1 >= 0 && index - 1 < cartItems.getCollection().size()) {
-            CartProduct selectedProduct = cartItems.getCollection().get(index - 1);
-            System.out.println("Enter the quantity to lower:");
-            int quantity = sc.nextInt();
-            sc.nextLine(); // consume the newline character
-            selectedProduct.decrementQuantityInCart(quantity, cartItems);
-            totalPrice -= selectedProduct.getAssosiatedProduct().getProductPrice()
-                    * (1 - selectedProduct.getAssosiatedProduct().getProductDiscountPercent() / 100)
-                    * quantity;
-        } else {
-            System.out.println("Invalid index. No product found.");
+        System.out.println("Enter the product number (first product is 1):");
+        int index = sc.nextInt(); sc.nextLine();
+        if (index < 1 || index > cartItems.getCollection().size()) {
+            System.out.println("Invalid index. No product found."); return;
         }
+        CartProduct item = cartItems.getCollection().get(index - 1);
+        System.out.println("Enter the quantity to lower:");
+        int quantity = sc.nextInt(); sc.nextLine();
+        try {
+            item.decrementQuantityInCart(quantity, cartItems);
+            totalPrice -= item.getAssosiatedProduct().getProductPrice()
+                    * (1 - item.getAssosiatedProduct().getProductDiscountPercent() / 100) * quantity;
+            if (cartItems.getCollection().isEmpty()) totalPrice = 0;
+            System.out.println("Quantity lowered successfully!");
+        } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
     }
 
     private void removeProduct() {
-        System.out.println("Enter the number of the product to remove first product is number 1 :");
-        int index = sc.nextInt();
-        sc.nextLine(); // consume the newline character
-
-        if (index - 1 >= 0 && index - 1 < cartItems.getCollection().size()) {
-            CartProduct selectedProduct = cartItems.getCollection().get(index - 1);
-            totalPrice -= selectedProduct.getTotalPrice();
-            selectedProduct.removeCartProduct(cartItems);
-
-        } else {
-            System.out.println("Invalid index. No product found.");
+        System.out.println("Enter the product number (first product is 1):");
+        int index = sc.nextInt(); sc.nextLine();
+        if (index < 1 || index > cartItems.getCollection().size()) {
+            System.out.println("Invalid index. No product found."); return;
         }
+        CartProduct item = cartItems.getCollection().get(index - 1);
+        totalPrice -= item.getTotalPrice(); item.removeCartProduct(cartItems);
+        if (cartItems.getCollection().isEmpty()) totalPrice = 0;
+        System.out.println("Product removed successfully!");
     }
 
     public void clearCart() {
