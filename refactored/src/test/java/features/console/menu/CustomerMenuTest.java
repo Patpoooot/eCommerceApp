@@ -1,0 +1,91 @@
+package features.console.menu;
+
+import java.util.Scanner;
+
+import features.productManagement.Camera;
+import features.productManagement.Product;
+import features.shoppingCart.Cart;
+import features.userAuth.Customer;
+import features.utilityClasses.Collection;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+// Bug: a rejected addition on the shopping page escaped to App and logged the customer out.
+class CustomerMenuTest {
+    private Customer customer;
+    private Cart cart;
+    private Camera camera;
+    private Collection<Product> products;
+
+    @BeforeEach
+    void setUp() {
+        customer = new Customer("amina", "secret", 0);
+        cart = new Cart();
+        // Price 100, no discount, 10 units in stock.
+        camera = new Camera("Canon", "Camera", 0, 10, 100, "Canon", "50mm");
+        products = new Collection<>();
+        products.addCollectable(camera);
+    }
+
+    private CustomerMenu menuWithInput(String input) {
+        return new CustomerMenu(customer, cart, new Scanner(input));
+    }
+
+    @Test
+    void additionAboveRemainingStockIsReportedAndCartIsUnchanged() {
+        cart.addToCart(camera, 6);
+        // Add a product, product 1, quantity 6, confirm: 6 + 6 exceeds stock of 10.
+        CustomerMenu menu = menuWithInput("1\n1\n6\nyes\n");
+
+        int choice = menu.addToCartInterface(products);
+
+        assertEquals(1, choice);
+        assertEquals(6, cart.items().get(0).getQuantityInCart());
+        assertEquals(600f, cart.getTotalPrice(), 0.001f);
+    }
+
+    @Test
+    void zeroQuantityIsReportedAndNothingIsAdded() {
+        CustomerMenu menu = menuWithInput("1\n1\n0\nyes\n");
+
+        menu.addToCartInterface(products);
+
+        assertEquals(0, cart.entryCount());
+    }
+
+    @Test
+    void additionUpToRemainingStockIsAdded() {
+        // Boundary: 6 + 4 fills the stock of 10 exactly.
+        cart.addToCart(camera, 6);
+        CustomerMenu menu = menuWithInput("1\n1\n4\nyes\n");
+
+        menu.addToCartInterface(products);
+
+        assertEquals(10, cart.items().get(0).getQuantityInCart());
+        assertEquals(1000f, cart.getTotalPrice(), 0.001f);
+    }
+
+    @Test
+    void answeringNoAddsNothing() {
+        CustomerMenu menu = menuWithInput("1\n1\n2\nno\n");
+
+        menu.addToCartInterface(products);
+
+        assertEquals(0, cart.entryCount());
+    }
+
+    @Test
+    void singleProductAdditionAboveRemainingStockIsReportedAndCartIsUnchanged() {
+        cart.addToCart(camera, 6);
+        // Same dialog for a searched product: the product number is asked but not used.
+        CustomerMenu menu = menuWithInput("1\n1\n6\nyes\n");
+
+        int choice = menu.addToCartInterface(camera);
+
+        assertEquals(1, choice);
+        assertEquals(6, cart.items().get(0).getQuantityInCart());
+        assertEquals(600f, cart.getTotalPrice(), 0.001f);
+    }
+}

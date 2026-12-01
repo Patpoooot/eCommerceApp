@@ -89,7 +89,7 @@ public class CustomerMenu {
             case 3:
                 products.listCollection();
                 promptToviewProductRatings = customer.viewProductRatingsInterface(products);
-                promptToAddToCart = customer.addToCartInterface(products);
+                promptToAddToCart = addToCartInterface(products);
 
                 break;
             case 1:
@@ -103,7 +103,7 @@ public class CustomerMenu {
                     foundProduct.productInfo();
 
                     promptToviewProductRatings = customer.viewProductRatingsInterface(foundProduct);
-                    promptToAddToCart = customer.addToCartInterface(foundProduct);
+                    promptToAddToCart = addToCartInterface(foundProduct);
                 }
                 break;
             case 2:
@@ -115,7 +115,7 @@ public class CustomerMenu {
                     filteredProducts.listCollection();
 
                     promptToviewProductRatings = customer.viewProductRatingsInterface(filteredProducts);
-                    promptToAddToCart = customer.addToCartInterface(filteredProducts);
+                    promptToAddToCart = addToCartInterface(filteredProducts);
                 }
                 break;
             case 4:
@@ -127,6 +127,96 @@ public class CustomerMenu {
         }
 
         return choice;
+    }
+
+    // Add a product chosen by its number in the displayed list.
+    int addToCartInterface(Collection<Product> products) {
+        int choice = readAddToCartChoice();
+
+        switch (choice) {
+            case 1:
+                System.out.println("Enter the number of the product you want to add to your cart:");
+                int productNumber = sc.nextInt();
+                sc.nextLine();
+
+                if (productNumber > 0 && productNumber <= products.getCollection().size()) {
+                    addSelectedProduct(products.getCollection().get(productNumber - 1));
+                } else {
+                    System.out.println("Invalid product number. Please try again.");
+                }
+                break;
+            case 0:
+                System.out.println("Going back to the previous menu.");
+                break;
+            default:
+                System.out.println("Invalid choice. Please try again.");
+                break;
+        }
+
+        return choice;
+    }
+
+    // Add a product that was already found by a search.
+    int addToCartInterface(Product product) {
+        int choice = readAddToCartChoice();
+
+        switch (choice) {
+            case 1:
+                // Preserve the existing dialog: the number is asked but not used.
+                System.out.println("Enter the number of the product you want to add to your cart:");
+                sc.nextInt();
+                sc.nextLine();
+
+                addSelectedProduct(product);
+                break;
+            case 0:
+                System.out.println("Going back to the previous menu.");
+                break;
+            default:
+                System.out.println("Invalid choice. Please try again.");
+                break;
+        }
+
+        return choice;
+    }
+
+    private int readAddToCartChoice() {
+        System.out.println("Adding Items to Cart Interface");
+        System.out.println("Choose an action:");
+        System.out.println("1. Add a product to your cart");
+        System.out.println("0. Go back");
+
+        int choice = sc.nextInt();
+        sc.nextLine();
+        return choice;
+    }
+
+    private void addSelectedProduct(Product selectedProduct) {
+        System.out.println("Enter the quantity you want to add:");
+        int quantity = sc.nextInt();
+        sc.nextLine();
+
+        if (quantity > selectedProduct.getProductQuantity()) {
+            System.out.println("Not enough quantity in stock. Please choose a smaller quantity.");
+            return;
+        }
+
+        System.out.println("Do you want to add " + quantity + " " + selectedProduct.getProductLabel()
+                + "(s) to your cart? (yes/no)");
+        String addToCartChoice = sc.nextLine();
+
+        if (!addToCartChoice.equalsIgnoreCase("yes")) {
+            System.out.println("Product not added to cart.");
+            return;
+        }
+
+        try {
+            customerCart.addToCart(selectedProduct, quantity);
+            System.out.println("Product added to cart successfully!");
+        } catch (IllegalArgumentException e) {
+            // Display business validation failures without leaving the menu.
+            System.out.println(e.getMessage());
+        }
     }
 
     private Collection<Product> promptForFilter(Collection<Product> products,
