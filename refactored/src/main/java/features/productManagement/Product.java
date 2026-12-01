@@ -106,6 +106,8 @@ public abstract class Product implements Collectable {
     // Methods
     public abstract String productCategory();
 
+    public abstract String categoryCode();
+
     public void productInfo() { // Polymorph method to redefine in subclasses
         System.out.println("Name : " + productLabel);
         System.out.println("Item description : " + productDesc);

@@ -39,9 +39,14 @@ public class Computer extends Product {
     }
 
     @Override
+    public String categoryCode() {
+        return "PC";
+    }
+
+    @Override
     public String productCategory() {
         System.out.println("Category: Computer");
-        return "PC";
+        return categoryCode();
 
     }
 

@@ -28,9 +28,14 @@ public class Camera extends Product {
     }
 
     @Override
+    public String categoryCode() {
+        return "CAM";
+    }
+
+    @Override
     public String productCategory() {
         System.out.println("Category: Camera");
-        return "CAM";
+        return categoryCode();
 
     }
 
