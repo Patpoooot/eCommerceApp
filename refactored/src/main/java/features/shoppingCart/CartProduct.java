@@ -24,13 +24,13 @@ public class CartProduct {
     //Cart management methods (will be used in the Cart menu)
     public void incrementQuantityInCart(int quantity) {
         quantityInCart += quantity;
-        totalPrice += assosiatedProduct.getProductPrice() * (1 - assosiatedProduct.getProductDiscountPercent() / 100);
+        totalPrice += assosiatedProduct.getProductPrice() * (1 - assosiatedProduct.getProductDiscountPercent() / 100) * quantity;
     }
 
     public void decrementQuantityInCart(int quantity, Collection<CartProduct> cartProducts) {
         quantityInCart -= quantity;
         totalPrice -= assosiatedProduct.getProductPrice() * (1 - assosiatedProduct.getProductDiscountPercent() / 100)
-                * quantityInCart;
+                * quantity;
         //Handle scenario where quantity = 0
         if (quantityInCart == 0)
             removeCartProduct(cartProducts);
