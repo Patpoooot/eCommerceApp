@@ -1,4 +1,4 @@
-package features.userAuth;
+package features.console.menu;
 
 import features.userAuth.Admin;
 import features.userAuth.User;

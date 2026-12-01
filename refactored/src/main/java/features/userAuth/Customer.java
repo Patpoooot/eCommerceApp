@@ -1,6 +1,7 @@
 package features.userAuth;
 
 import java.util.Scanner;
+import features.console.menu.CustomerMenu;
 
 import java.util.Random;
 import features.orderProcessing.PaymentCheckout;
@@ -9,7 +10,7 @@ import features.promotions.Discount;
 import features.search.FilteredProducts;
 import features.search.SearchProduct;
 import features.shoppingCart.Cart;
-import features.shoppingCart.CartMenu;
+import features.console.menu.CartMenu;
 import features.shoppingCart.CartProduct;
 import features.trasnactionHistory.Order;
 import features.userRating.Rating;

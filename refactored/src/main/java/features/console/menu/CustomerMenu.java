@@ -1,8 +1,9 @@
-package features.userAuth;
+package features.console.menu;
+import features.userAuth.Customer;
 import java.util.Scanner;
 import features.orderProcessing.PaymentCheckout;
 import features.shoppingCart.Cart;
-import features.shoppingCart.CartMenu;
+import features.console.menu.CartMenu;
 public class CustomerMenu {
     private final Customer customer;
     private final Cart customerCart;

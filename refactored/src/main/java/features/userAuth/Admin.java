@@ -1,6 +1,7 @@
 package features.userAuth;
 
 import java.util.Scanner;
+import features.console.menu.AdminMenu;
 import features.productManagement.Product;
 import features.utilityClasses.Collection;
 

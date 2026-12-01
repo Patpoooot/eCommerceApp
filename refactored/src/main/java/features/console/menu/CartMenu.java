@@ -1,4 +1,4 @@
-package features.shoppingCart;
+package features.console.menu;
 
 import features.shoppingCart.Cart;
 import features.shoppingCart.CartProduct;
