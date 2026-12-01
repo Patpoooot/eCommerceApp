@@ -9,6 +9,7 @@ import features.promotions.Discount;
 import features.search.FilteredProducts;
 import features.search.SearchProduct;
 import features.shoppingCart.Cart;
+import features.shoppingCart.CartMenu;
 import features.shoppingCart.CartProduct;
 import features.trasnactionHistory.Order;
 import features.userRating.Rating;
@@ -371,9 +372,10 @@ public class Customer extends User {
             switch (choice) {
                 case 1:
                     // View Cart
+                    CartMenu cartMenu = new CartMenu(customerCart, sc);
                     int cartChoice = -1;
                     while (cartChoice != 0) {
-                        cartChoice = customerCart.cartMenu();
+                        cartChoice = cartMenu.show();
                     }
                     break;
                 case 2:

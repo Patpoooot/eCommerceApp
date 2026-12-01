@@ -1,14 +1,12 @@
 package features.shoppingCart;
 
-import java.util.Scanner;
+import java.util.List;
 
 import features.productManagement.Product;
-import features.userAuth.Customer;
 import features.utilityClasses.Collection;
 
 public class Cart {
-    private Scanner sc = new Scanner(System.in);
-    private Collection<CartProduct> cartItems = new Collection<CartProduct>();
+    private final Collection<CartProduct> cartItems = new Collection<>();
     private float totalPrice = 0;
 
     public float getTotalPrice() {
@@ -21,6 +19,23 @@ public class Cart {
 
     public Collection<CartProduct> getCartItems() {
         return cartItems;
+    }
+
+    public int entryCount() {
+        return cartItems.getCollection().size();
+    }
+
+    // The menu can read entries without modifying the list structure.
+    public List<CartProduct> items() {
+        return List.copyOf(cartItems.getCollection());
+    }
+
+    public int productIdAt(int index) {
+        if (index < 0 || index >= entryCount()) {
+            throw new IllegalArgumentException("Invalid index. No product found.");
+        }
+        return cartItems.getCollection().get(index)
+                .getAssosiatedProduct().getProductID();
     }
 
     public void addToCart(Product product, int quantity) {
@@ -62,84 +77,40 @@ public class Cart {
         return null; // Product not found in the cart
     }
 
-    public int cartMenu() {
-        System.out.println("You have " + cartItems.getCollection().size() + " total Items");
-        System.out.println("Your total comes up to $" + totalPrice);
-        System.out.println("&|-----------------------------------|&");
-        cartItems.listCollection();
-        System.out.println("&|-----------------------------------|&");
-
-        System.out.println("Choose an action:");
-        System.out.println("1. Add quantity");
-        System.out.println("2. Lower quantity");
-        System.out.println("3. Remove product");
-        System.out.println("0. Exit");
-
-        int choice = sc.nextInt();
-        sc.nextLine(); // consume the newline character
-
-        switch (choice) {
-            case 1:
-                addQuantity();
-                break;
-            case 2:
-                lowerQuantity();
-                break;
-            case 3:
-                removeProduct();
-                break;
-            case 0:
-                System.out.println("Exiting cart menu.");
-                break;
-            default:
-                System.out.println("Invalid choice. Please try again.");
-        }
-        return choice;
+    public void increaseQuantity(int productId, int quantity) {
+        CartProduct item = findByProductId(productId);
+        // Reuse quantity and stock validation.
+        addToCart(item.getAssosiatedProduct(), quantity);
     }
 
-    private void addQuantity() {
-        System.out.println("Enter the product number (first product is 1):");
-        int index = sc.nextInt(); sc.nextLine();
-        if (index < 1 || index > cartItems.getCollection().size()) {
-            System.out.println("Invalid index. No product found."); return;
+    public void decreaseQuantity(int productId, int quantity) {
+        CartProduct item = findByProductId(productId);
+        // CartProduct validates before changing its state.
+        item.decrementQuantityInCart(quantity, cartItems);
+        totalPrice -= item.getAssosiatedProduct().getProductPrice()
+                * (1 - item.getAssosiatedProduct().getProductDiscountPercent() / 100)
+                * quantity;
+        if (entryCount() == 0) {
+            totalPrice = 0;
         }
-        CartProduct item = cartItems.getCollection().get(index - 1);
-        System.out.println("Enter the quantity to add:");
-        int quantity = sc.nextInt(); sc.nextLine();
-        try {
-            addToCart(item.getAssosiatedProduct(), quantity);
-            System.out.println("Quantity added successfully!");
-        } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
     }
 
-    private void lowerQuantity() {
-        System.out.println("Enter the product number (first product is 1):");
-        int index = sc.nextInt(); sc.nextLine();
-        if (index < 1 || index > cartItems.getCollection().size()) {
-            System.out.println("Invalid index. No product found."); return;
+    public void removeProduct(int productId) {
+        CartProduct item = findByProductId(productId);
+        totalPrice -= item.getTotalPrice();
+        item.removeCartProduct(cartItems);
+        if (entryCount() == 0) {
+            totalPrice = 0;
         }
-        CartProduct item = cartItems.getCollection().get(index - 1);
-        System.out.println("Enter the quantity to lower:");
-        int quantity = sc.nextInt(); sc.nextLine();
-        try {
-            item.decrementQuantityInCart(quantity, cartItems);
-            totalPrice -= item.getAssosiatedProduct().getProductPrice()
-                    * (1 - item.getAssosiatedProduct().getProductDiscountPercent() / 100) * quantity;
-            if (cartItems.getCollection().isEmpty()) totalPrice = 0;
-            System.out.println("Quantity lowered successfully!");
-        } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
     }
 
-    private void removeProduct() {
-        System.out.println("Enter the product number (first product is 1):");
-        int index = sc.nextInt(); sc.nextLine();
-        if (index < 1 || index > cartItems.getCollection().size()) {
-            System.out.println("Invalid index. No product found."); return;
+    private CartProduct findByProductId(int productId) {
+        for (CartProduct item : cartItems.getCollection()) {
+            if (item.getAssosiatedProduct().getProductID() == productId) {
+                return item;
+            }
         }
-        CartProduct item = cartItems.getCollection().get(index - 1);
-        totalPrice -= item.getTotalPrice(); item.removeCartProduct(cartItems);
-        if (cartItems.getCollection().isEmpty()) totalPrice = 0;
-        System.out.println("Product removed successfully!");
+        throw new IllegalArgumentException("Product not found in cart.");
     }
 
     public void clearCart() {
