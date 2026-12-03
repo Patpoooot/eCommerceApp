@@ -1,10 +1,7 @@
 package features.userAuth;
 
-import java.util.Scanner;
 
-import interfaces.Collectable;
-
-public abstract class User implements Collectable {
+public abstract class User {
 
     private static int userCounter = 0;
     private int userID;
@@ -12,7 +9,6 @@ public abstract class User implements Collectable {
     private String userPassword;
     private int userAccessLevel; // 0 if customer , 1 if admin (used to check if an instance is a customer or an
                                  // admin to allow OR deny certain permission :D )
-    private Scanner scanner;
 
     User(String userName, String userPassword, int userAccessLevel) {
         this.userAccessLevel = userAccessLevel;
@@ -20,8 +16,6 @@ public abstract class User implements Collectable {
         User.userCounter++;
         this.userPassword = userPassword;
         this.userName = userName;
-        scanner = new Scanner(System.in);
-
     }
 
     // getters
@@ -53,37 +47,6 @@ public abstract class User implements Collectable {
 
     public void setUserAccessLevel(int userAccessLevel) {
         this.userAccessLevel = userAccessLevel;
-    }
-
-    @Override
-    public void modifyCollectable() { // prompt the user to modify his username or password
-        boolean isValidChoice = false;
-
-        while (!isValidChoice) {
-            System.out.println("Choose what to modify:");
-            System.out.println("1) Change username");
-            System.out.println("2) Change password");
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // Consume the newline character
-
-            switch (choice) {
-                case 1:
-                    System.out.println("Enter new username:");
-                    String newUsername = scanner.nextLine();
-                    setUserName(newUsername);
-                    isValidChoice = true;
-                    break;
-                case 2:
-                    System.out.println("Enter new password:");
-                    String newPassword = scanner.nextLine();
-                    setUserPassword(newPassword);
-                    isValidChoice = true;
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please choose again.");
-                    break;
-            }
-        }
     }
 
     public String toString() {

@@ -66,6 +66,35 @@ public class CustomerMenu {
         return choice;
     }
 
+    // Moved from User.modifyCollectable: the prompt belongs to the console, the data to User.
+    public void showAccountSettings() {
+        boolean isValidChoice = false;
+
+        while (!isValidChoice) {
+            System.out.println("Choose what to modify:");
+            System.out.println("1) Change username");
+            System.out.println("2) Change password");
+            int choice = sc.nextInt();
+            sc.nextLine(); // Consume the newline character
+
+            switch (choice) {
+                case 1:
+                    System.out.println("Enter new username:");
+                    customer.setUserName(sc.nextLine());
+                    isValidChoice = true;
+                    break;
+                case 2:
+                    System.out.println("Enter new password:");
+                    customer.setUserPassword(sc.nextLine());
+                    isValidChoice = true;
+                    break;
+                default:
+                    System.out.println("Invalid choice. Please choose again.");
+                    break;
+            }
+        }
+    }
+
     public int showShoppingPage(Collection<Product> products, ProductCategoryRegistry categories) {
         System.out.println(
                 "Welcome to the showroom ,You can choose to search for products or apply filters for auto searching");
@@ -89,7 +118,7 @@ public class CustomerMenu {
 
             case 3:
                 products.listCollection();
-                promptToviewProductRatings = customer.viewProductRatingsInterface(products);
+                promptToviewProductRatings = customer.viewProductRatingsInterface(products, sc);
                 promptToAddToCart = addToCartInterface(products);
 
                 break;
@@ -103,7 +132,7 @@ public class CustomerMenu {
                 else {
                     foundProduct.productInfo();
 
-                    promptToviewProductRatings = customer.viewProductRatingsInterface(foundProduct);
+                    promptToviewProductRatings = customer.viewProductRatingsInterface(foundProduct, sc);
                     promptToAddToCart = addToCartInterface(foundProduct);
                 }
                 break;
@@ -115,7 +144,7 @@ public class CustomerMenu {
                 else {
                     filteredProducts.listCollection();
 
-                    promptToviewProductRatings = customer.viewProductRatingsInterface(filteredProducts);
+                    promptToviewProductRatings = customer.viewProductRatingsInterface(filteredProducts, sc);
                     promptToAddToCart = addToCartInterface(filteredProducts);
                 }
                 break;

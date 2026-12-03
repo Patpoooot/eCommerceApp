@@ -38,8 +38,7 @@ public class Auth {
     }
 
     // Common method for creating a new user (admin or customer)
-    private static int createUser(Collection<User> users, String userType) {
-        Scanner sc = new Scanner(System.in);
+    private static int createUser(Collection<User> users, String userType, Scanner sc) {
         System.out.println("Enter username: ");
         String userName = sc.nextLine();
 
@@ -65,9 +64,9 @@ public class Auth {
         }
     }
 
-    // Main method for user authentication menu
-    public static int authMenu(Collection<User> users) {
-        Scanner sc = new Scanner(System.in);
+    // Main method for user authentication menu.
+    // Reads from the scanner App owns; it must not close it, or the keyboard closes for everyone.
+    public static int authMenu(Collection<User> users, Scanner sc) {
         boolean isValidChoice = false;
         int choice = -1;
 
@@ -92,7 +91,7 @@ public class Auth {
                     }
 
                     String userType = (accountTypeChoice == 1) ? "Admin" : "Customer";
-                    return createUser(users, userType);
+                    return createUser(users, userType, sc);
 
                 case 2:
                     System.out.println("Enter username: ");
@@ -108,7 +107,6 @@ public class Auth {
             }
         }
 
-        sc.close(); // Close the Scanner
         return choice;
     }
 }

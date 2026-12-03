@@ -7,7 +7,6 @@ import features.productManagement.Product;
 import features.utilityClasses.Collection;
 
 public class Admin extends User {
-    private Scanner sc = new Scanner(System.in);
     private String worksOnCategory;
 
     public Admin(String userName, String userPassword, int userAccessLevel, String category) {
@@ -16,8 +15,8 @@ public class Admin extends User {
     }
 
     public boolean adminNavigation(int userIndex, Collection<User> users,
-            Collection<Product> products, ProductCategoryRegistry categories) {
-        AdminMenu menu = new AdminMenu(this, sc, categories);
+            Collection<Product> products, ProductCategoryRegistry categories, Scanner input) {
+        AdminMenu menu = new AdminMenu(this, input, categories);
         return menu.adminNavigation(userIndex, users, products);
     }
 }

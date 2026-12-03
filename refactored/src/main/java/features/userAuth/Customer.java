@@ -18,9 +18,9 @@ import features.trasnactionHistory.Order;
 import features.userRating.Rating;
 import features.utilityClasses.Collection;
 
+// Console screens still here receive App's scanner as a parameter; task A4 moves them to CustomerMenu.
 public class Customer extends User {
 
-    private Scanner sc = new Scanner(System.in);
     private final Cart customerCart;
     private final Collection<Order> customerTransactionHistory;
 
@@ -42,7 +42,7 @@ public class Customer extends User {
                 + "% is not better than your current discount. Keeping the current one.";
     }
 
-    public void viewTransactionHistory() {
+    public void viewTransactionHistory(Scanner sc) {
         System.out.println("Transaction History:");
 
         for (Order order : customerTransactionHistory.getCollection()) {
@@ -86,7 +86,7 @@ public class Customer extends User {
 
     // Customer menu
 
-    public int viewProductRatingsInterface(Collection<Product> products) {
+    public int viewProductRatingsInterface(Collection<Product> products, Scanner sc) {
         while (true) {
             System.out.println("Enter the number of the product you want to view ratings for enter -1 to exit:");
             int productNumber = sc.nextInt();
@@ -101,7 +101,7 @@ public class Customer extends User {
 
     }
 
-    public int viewProductRatingsInterface(Product product) {
+    public int viewProductRatingsInterface(Product product, Scanner sc) {
         while (true) {
             System.out.println("Enter the number of the product you want to view ratings for enter -1 to exit:");
             int productNumber = sc.nextInt();
@@ -115,7 +115,7 @@ public class Customer extends User {
 
     }
 
-    public int customerIsLoggedInWelcome(int userIndex) {
+    public int customerIsLoggedInWelcome(int userIndex, Scanner sc) {
         //welcome page for customer to access other pages or to log out 
         //in the diagrma provided in github every page goes back to the welcome page 
         // for simplicity reasons i didn't implement a more complex approach where pages are linked together , instead most of the menus are linked together throught the welcome page
@@ -147,12 +147,12 @@ public class Customer extends User {
     }
 
     public int customerShoppingPage(int userIndex, Collection<Product> products,
-            ProductCategoryRegistry categories) {
+            ProductCategoryRegistry categories, Scanner sc) {
         CustomerMenu menu = new CustomerMenu(this, customerCart, sc);
         return menu.showShoppingPage(products, categories);
     }
 
-    public int customerCartInterface(int userIndex) {
+    public int customerCartInterface(int userIndex, Scanner sc) {
         CustomerMenu menu = new CustomerMenu(this, customerCart, sc);
         return menu.showCartInterface();
     }
@@ -162,18 +162,19 @@ public class Customer extends User {
         return 0;
     }
 
-    public int customerAccountSettingsInterface(int userIndex) {
-        modifyCollectable();
+    public int customerAccountSettingsInterface(int userIndex, Scanner sc) {
+        CustomerMenu menu = new CustomerMenu(this, customerCart, sc);
+        menu.showAccountSettings();
         return 0;
     }
 
     public boolean customerNavigation(int userIndex, Collection<Product> products,
-            ProductCategoryRegistry categories) {
+            ProductCategoryRegistry categories, Scanner sc) {
         boolean logout = false;
         boolean shouldGoBack = false;
 
         while (!logout) {
-            int loggedInWelcomeResult = customerIsLoggedInWelcome(userIndex);
+            int loggedInWelcomeResult = customerIsLoggedInWelcome(userIndex, sc);
             int customerShoppingPageResult = -1;
             int customerCartInterfaceResult = -1;
             int customerPaymentInterfaceResult = -1;
@@ -186,17 +187,17 @@ public class Customer extends User {
                     break;
                 case 1:
 
-                    customerShoppingPageResult = customerShoppingPage(userIndex, products, categories);
+                    customerShoppingPageResult = customerShoppingPage(userIndex, products, categories, sc);
 
                     break;
                 case 2:
-                    customerCartInterfaceResult = customerCartInterface(userIndex);
+                    customerCartInterfaceResult = customerCartInterface(userIndex, sc);
                     break;
                 case 3:
-                    customerAccountSettingsResult = customerAccountSettingsInterface(userIndex);
+                    customerAccountSettingsResult = customerAccountSettingsInterface(userIndex, sc);
                     break;
                 case 5:
-                    viewTransactionHistory();
+                    viewTransactionHistory(sc);
                     break;
                 default:
                     break;

@@ -16,6 +16,8 @@ public class App {
     public static void main(String[] args) {
         ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
                 new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+        // The only reader of the keyboard: every menu receives this scanner.
+        Scanner input = new Scanner(System.in);
         int authResult;
         boolean isLoggedOut = false;
         Collection<User> usersDataBase = new Collection<User>();
@@ -36,14 +38,14 @@ public class App {
 
             while (!isLoggedOut) {
                 try {
-                    authResult = Auth.authMenu(usersDataBase);
+                    authResult = Auth.authMenu(usersDataBase, input);
                     User loggedInUser = usersDataBase.getCollection().get(authResult);
                     if (loggedInUser.getUserAccessLevel() == 1) {
                         isLoggedOut = ((Admin) loggedInUser).adminNavigation(authResult, usersDataBase,
-                                productsDataBase, categories);
+                                productsDataBase, categories, input);
                     } else {
                         isLoggedOut = ((Customer) loggedInUser).customerNavigation(authResult,
-                                productsDataBase, categories);
+                                productsDataBase, categories, input);
                     }
                 } catch (Exception e) {
                     // Handle the exception (e.g., print an error message)

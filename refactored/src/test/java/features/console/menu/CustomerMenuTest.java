@@ -34,6 +34,14 @@ class CustomerMenuTest {
     }
 
     @Test
+    void accountSettingsChangePasswordFromTheGivenInput() {
+        // 2 = change password, then the new password.
+        menuWithInput("2\nnewpass\n").showAccountSettings();
+
+        assertEquals("newpass", customer.getUserPassword());
+    }
+
+    @Test
     void checkoutWithEmptyCartDoesNotAskForCardDetails() {
         // Checkout, confirm, then exit: no card details in the input.
         CustomerMenu menu = menuWithInput("2\nyes\n0\n");
