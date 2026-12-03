@@ -6,6 +6,7 @@ import features.productManagement.Camera;
 import features.productManagement.Product;
 import features.shoppingCart.Cart;
 import features.userAuth.Customer;
+import features.userAuth.User;
 import features.utilityClasses.Collection;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,12 +33,34 @@ class CustomerMenuTest {
         return new CustomerMenu(customer, cart, new Scanner(input));
     }
 
+    private Collection<User> usersWithOmar() {
+        Collection<User> users = new Collection<>();
+        users.addCollectable(new Customer("omar", "pw", 0));
+        users.addCollectable(customer);
+        return users;
+    }
+
     @Test
     void accountSettingsChangePasswordFromTheGivenInput() {
         // 2 = change password, then the new password.
-        menuWithInput("2\nnewpass\n").showAccountSettings();
+        menuWithInput("2\nnewpass\n").showAccountSettings(usersWithOmar());
 
         assertEquals("newpass", customer.getUserPassword());
+    }
+
+    @Test
+    void accountSettingsRejectTakenUsername() {
+        // 1 = change username, then a name another account already uses.
+        menuWithInput("1\nomar\n").showAccountSettings(usersWithOmar());
+
+        assertEquals("amina", customer.getUserName());
+    }
+
+    @Test
+    void accountSettingsAcceptFreeUsername() {
+        menuWithInput("1\nsara\n").showAccountSettings(usersWithOmar());
+
+        assertEquals("sara", customer.getUserName());
     }
 
     @Test

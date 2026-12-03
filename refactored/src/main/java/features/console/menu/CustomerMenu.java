@@ -1,6 +1,8 @@
 package features.console.menu;
 
+import features.userAuth.Auth;
 import features.userAuth.Customer;
+import features.userAuth.User;
 import java.util.Scanner;
 import java.util.Map;
 import java.util.TreeMap;
@@ -66,7 +68,7 @@ public class CustomerMenu {
         return choice;
     }
 
-    public void showAccountSettings() {
+    public void showAccountSettings(Collection<User> users) {
         boolean isValidChoice = false;
 
         while (!isValidChoice) {
@@ -79,7 +81,9 @@ public class CustomerMenu {
             switch (choice) {
                 case 1:
                     System.out.println("Enter new username:");
-                    customer.setUserName(sc.nextLine());
+                    if (!Auth.changeUsername(users, customer, sc.nextLine())) {
+                        System.out.println("Username already exists. Please choose a different username.");
+                    }
                     isValidChoice = true;
                     break;
                 case 2:

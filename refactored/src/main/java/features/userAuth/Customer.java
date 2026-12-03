@@ -160,13 +160,13 @@ public class Customer extends User {
         return 0;
     }
 
-    public int customerAccountSettingsInterface(int userIndex, Scanner sc) {
+    public int customerAccountSettingsInterface(int userIndex, Collection<User> users, Scanner sc) {
         CustomerMenu menu = new CustomerMenu(this, customerCart, sc);
-        menu.showAccountSettings();
+        menu.showAccountSettings(users);
         return 0;
     }
 
-    public boolean customerNavigation(int userIndex, Collection<Product> products,
+    public boolean customerNavigation(int userIndex, Collection<User> users, Collection<Product> products,
             ProductCategoryRegistry categories, Scanner sc) {
         boolean logout = false;
         boolean shouldGoBack = false;
@@ -192,7 +192,7 @@ public class Customer extends User {
                     customerCartInterfaceResult = customerCartInterface(userIndex, sc);
                     break;
                 case 3:
-                    customerAccountSettingsResult = customerAccountSettingsInterface(userIndex, sc);
+                    customerAccountSettingsResult = customerAccountSettingsInterface(userIndex, users, sc);
                     break;
                 case 5:
                     viewTransactionHistory(sc);

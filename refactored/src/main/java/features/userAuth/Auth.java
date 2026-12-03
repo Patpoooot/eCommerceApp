@@ -37,6 +37,14 @@ public class Auth {
         return true; // Username is unique
     }
 
+    public static boolean changeUsername(Collection<User> users, User user, String newUsername) {
+        if (!isUsernameUnique(users, newUsername)) {
+            return false;
+        }
+        user.setUserName(newUsername);
+        return true;
+    }
+
     // Common method for creating a new user (admin or customer)
     private static int createUser(Collection<User> users, String userType, Scanner sc) {
         System.out.println("Enter username: ");

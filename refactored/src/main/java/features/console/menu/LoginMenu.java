@@ -50,7 +50,7 @@ public class LoginMenu {
         if (user.getUserAccessLevel() == 1) {
             ((Admin) user).adminNavigation(userIndex, users, products, categories, input);
         } else {
-            ((Customer) user).customerNavigation(userIndex, products, categories, input);
+            ((Customer) user).customerNavigation(userIndex, users, products, categories, input);
         }
     }
 

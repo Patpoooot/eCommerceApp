@@ -52,8 +52,8 @@ class CustomerTest {
                 new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
 
         // 4 = log out from the customer welcome page.
-        boolean loggedOut = customer.customerNavigation(0, new Collection<Product>(), categories,
-                new Scanner("4\n"));
+        boolean loggedOut = customer.customerNavigation(0, new Collection<User>(), new Collection<Product>(),
+                categories, new Scanner("4\n"));
 
         assertTrue(loggedOut);
     }

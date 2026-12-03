@@ -33,4 +33,26 @@ class AuthTest {
         assertEquals(1, index);
         assertEquals("sara", users.getCollection().get(1).getUserName());
     }
+
+    @Test
+    void renamingToExistingUsernameIsRejected() {
+        Customer second = new Customer("youssef", "second-password", 0);
+        users.addCollectable(second);
+
+        assertFalse(Auth.changeUsername(users, second, "amina"));
+
+        assertEquals("youssef", second.getUserName());
+        assertEquals(1, Auth.findUser(users, "youssef", "second-password"));
+        assertEquals(0, Auth.findUser(users, "amina", "secret"));
+    }
+
+    @Test
+    void renamingToFreeUsernameIsAccepted() {
+        Customer second = new Customer("youssef", "second-password", 0);
+        users.addCollectable(second);
+
+        assertTrue(Auth.changeUsername(users, second, "sara"));
+
+        assertEquals(1, Auth.findUser(users, "sara", "second-password"));
+    }
 }
