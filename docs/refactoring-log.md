@@ -1,0 +1,131 @@
+# Refactoring log
+
+This log compares the original console application in [originale](../originale) with the working implementation in [refactored](../refactored). It records the files added or changed, the design issues and defects addressed, and the evidence for each change. The [roadmap](refactoring-roadmap/README.md) describes the proposed design for later phases.
+
+## Maven structure and original test baseline
+
+| Files added or changed | Before | Improvement |
+| --- | --- | --- |
+| Added [originale/pom.xml](../originale/pom.xml) and moved the original Java sources under `originale/src/main/java`. Updated the original VS Code source-root settings. | The original application used a flat Java source tree with no independent Maven test entry point. | Maven discovers the existing packages and runs the baseline suite with JUnit. This was a build and source-layout change. |
+| Configured [refactored/pom.xml](../refactored/pom.xml) and organized its sources and tests under Maven's standard directories. | The two versions needed their own build and test setup. An early root aggregator was later removed. | Each module now builds from its own POM. The refactored module uses Java 17, JUnit Jupiter and a pinned test runner. |
+| Added the [originale test suite](../originale/src/test/java), including [TestInput.java](../originale/src/test/java/support/TestInput.java). | There was no repeatable baseline for the cart, checkout or missing-input scenarios. Legacy scanners created inside application classes made scripted input awkward. | The suite checks authentication, administration, cart pricing, search and filters, ratings, promotions, payment, orders and collection utilities. The helper temporarily replaces a scanner and restores it after a test. |
+| Added [the Java CI workflow](../.github/workflows/ci.yml). | Build verification depended on running Maven locally. | Pushes and pull requests trigger `mvn --batch-mode clean verify` in `refactored` on Java 17 and upload the resulting JAR as a build artifact. |
+
+**Course connection.** The testing lecture's unit tests, boundary cases and test doubles inform the baseline. Maven and CI provide repeatable verification. The original suite records expected behavior for several known defects, so its failures are useful evidence.
+
+## Cart pricing and quantity rules
+
+**Changed** [Cart.java](../refactored/src/main/java/features/shoppingCart/Cart.java) and [CartProduct.java](../refactored/src/main/java/features/shoppingCart/CartProduct.java). Commits `a2c9b25`, `5b74804`, `073661f` and `6ab2580` capture the initial corrections.
+
+| Before | Principle or defect | After |
+| --- | --- | --- |
+| Incrementing a line added one unit's price even when several units were requested. Decrementing used the remaining quantity in the price calculation. | Arithmetic defect | Both operations apply the price of the units added or removed. At 90 per unit, adding 3 units to a line of 1 gives 360, and removing 1 from 4 gives 270. |
+| Negative quantities and excessive removals could change quantities and totals. | Missing input validation | The cart requires positive additions. Cart lines reject negative initial quantities and invalid increments or decrements before mutation. Removing every unit is allowed and removes the entry. |
+| Two individually valid requests could exceed stock together. For example, two additions of 6 passed against stock of 10. | Stock rule checked at the wrong boundary | `Cart.addToCart(...)` checks the existing quantity plus the request against stock. `increaseQuantity(...)` reuses this rule. |
+| A wrong line total could leave money in an empty cart after removal. | Inconsistent derived state | The corrected line calculations agree with the cart in the repeated-addition scenario. Removing the last entry or clearing the cart sets the total to zero. |
+
+**Verification.** [CartProductTest.java](../refactored/src/test/java/features/shoppingCart/CartProductTest.java) checks quantity and line-price boundaries. [CartTest.java](../refactored/src/test/java/features/shoppingCart/CartTest.java) checks cumulative stock, cart totals, exact-stock additions and state preservation after invalid operations. The pricing formula and cached totals still need the follow-up described below.
+
+## Console menus and account responsibilities
+
+| Before | Principle or smell | Files added or changed and the result |
+| --- | --- | --- |
+| `Cart.cartMenu()` and its handlers read numbers, displayed prompts and changed the cart. | **SRP** and mixed responsibilities | Added [CartMenu.java](../refactored/src/main/java/features/console/menu/CartMenu.java). The menu reads input and reports results. `Cart` exposes quantity and removal operations plus `entryCount()`, `productIdAt()` and `items()`. The new list protects its structure from caller edits. |
+| `Customer` owned the cart screen, shopping choices and similar add-to-cart prompts across two selection paths. | **SRP** and **DRY** | Added [CustomerMenu.java](../refactored/src/main/java/features/console/menu/CustomerMenu.java) and moved shopping and cart interaction out of [Customer.java](../refactored/src/main/java/features/userAuth/Customer.java). Both product-selection paths now use the same quantity and confirmation workflow. The cart still enforces the stock rule. |
+| `Admin` contained account data, dashboard navigation, user moderation and product management. Navigation tracked results and flags that did not determine the next action. | **SRP**, cohesion and **KISS** | Added [AdminMenu.java](../refactored/src/main/java/features/console/menu/AdminMenu.java), [UserModerationMenu.java](../refactored/src/main/java/features/console/menu/UserModerationMenu.java) and [ProductManagementMenu.java](../refactored/src/main/java/features/console/menu/ProductManagementMenu.java). [Admin.java](../refactored/src/main/java/features/userAuth/Admin.java) delegates to the dashboard. Navigation dispatches to a focused screen and returns to Welcome when the submenu exits. |
+
+**Verification.** [CartMenuTest.java](../refactored/src/test/java/features/console/menu/CartMenuTest.java) checks invalid removal, unknown cart item numbers and a zero total after removing the last item. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks remaining stock, exact limits and cancellation. [AdminMenuTest.java](../refactored/src/test/java/features/console/menu/AdminMenuTest.java) checks the return to Welcome and the repeated product-management options after an unknown category. The tests supply scripted scanners through the menu constructors.
+
+**Course connection.** Lab 5's invoice exercise separates responsibilities by their reasons to change. Here, changing the wording of a cart action affects the console menu, while changing a quantity rule affects `Cart`. The account classes still own part of the console flow, as recorded under remaining work.
+
+## Product creation, search and filtering
+
+**Added** [ProductCategoryDefinition.java](../refactored/src/main/java/features/console/product/ProductCategoryDefinition.java), [ComputerCategoryDefinition.java](../refactored/src/main/java/features/console/product/ComputerCategoryDefinition.java), [CameraCategoryDefinition.java](../refactored/src/main/java/features/console/product/CameraCategoryDefinition.java), [ProductCategoryRegistry.java](../refactored/src/main/java/features/console/product/ProductCategoryRegistry.java) and [ProductCommonData.java](../refactored/src/main/java/features/console/product/ProductCommonData.java).
+
+**Changed** [App.java](../refactored/src/main/java/App.java), the admin and customer menu flows, [FilteredProducts.java](../refactored/src/main/java/features/search/FilteredProducts.java), [Product.java](../refactored/src/main/java/features/productManagement/Product.java), [Computer.java](../refactored/src/main/java/features/productManagement/Computer.java) and [Camera.java](../refactored/src/main/java/features/productManagement/Camera.java). The existing [SearchProduct.java](../refactored/src/main/java/features/search/SearchProduct.java) still handles name search.
+
+| Before | Principle or smell | After |
+| --- | --- | --- |
+| The admin creation branch, customer filter choices and concrete-type checks in `FilteredProducts` each encoded the supported categories. | **OCP**, **DRY** and shotgun surgery | `App` registers the console category definitions once. The admin screen uses them for creation, the customer screen reads their filter options, and `FilteredProducts.byCategory(...)` compares category codes. |
+| Reading a category through `productCategory()` also printed to the console. | Hidden side effect and the Principle of Least Astonishment (**POLA**) | `categoryCode()` returns the code without printing. Category filtering uses the query. The older display path still calls `productCategory()`. |
+| Common fields for product creation were passed as separate arguments alongside each category's specific fields. | Long parameter list | `ProductCommonData` groups the label, description, discount, quantity and price at the creation boundary. Definitions read the remaining fields for each category. |
+| Filter numbers and category codes could diverge across screens when a category was added. | Information hiding and duplicated configuration | The registry stores a copy of the ordered list, validates codes and option numbers, and reserves 3 and 4 for price and rating. The existing categories keep their options. |
+
+**Verification.** [ProductCategoryDefinitionTest.java](../refactored/src/test/java/features/console/product/ProductCategoryDefinitionTest.java) checks the fields created for computers and cameras. [ProductCategoryRegistryTest.java](../refactored/src/test/java/features/console/product/ProductCategoryRegistryTest.java) checks lookup, ordering, duplicate registration, reserved options and immutability of the list. [FilteredProductsTest.java](../refactored/src/test/java/features/search/FilteredProductsTest.java) checks category matching and inclusive price and rating bounds.
+
+**Lab change request.** The registry test supplies a test-only `PHONE` category and verifies that it can be registered and filtered. A production category would add its product and category definition and register the definition in `App`. The shared category filter and the existing creation and filtering menus can use that registration. This follows Lab 5's shipping-extension exercise and the design lecture's focus on the files affected by a new requirement.
+
+## Checkout stock validation
+
+**Changed** `PaymentCheckout.java` and **added** the first test in `PaymentCheckoutTest.java` before the payment-gateway step.
+
+| Before | Defect | After |
+| --- | --- | --- |
+| Checkout deducted stock from each product while validating the cart. A later unavailable product or a declined payment could leave quantities reduced despite the failed purchase. | Inventory changed before approval | Checkout validates every cart entry first and deducts inventory only after approval. The regression test adds two products while stock is available, then lowers the second product's stock. Rejection preserves both stock quantities, the cart and history. |
+
+## Checkout payment decision
+
+The inventory fix was already in place when this step began. Checkout checked all cart entries before deduction, and a regression test covered an unavailable second item. This step makes payment approval explicit and testable.
+
+### Files added
+
+| File | Purpose |
+| --- | --- |
+| [PaymentGateway.java](../refactored/src/main/java/features/payment/PaymentGateway.java) | Defines `pay(float amount)`, the approval decision checkout needs. |
+| [PaymentTest.java](../refactored/src/test/java/features/payment/PaymentTest.java) | Checks that each missing card field results in refusal before the credit check runs. |
+
+### Files changed
+
+| File | Change |
+| --- | --- |
+| [PaymentCheckout.java](../refactored/src/main/java/features/orderProcessing/PaymentCheckout.java) | Receives the gateway and scanner as parameters. Checks stock, requests payment once for the payable total, and completes the purchase only on approval. |
+| [Payment.java](../refactored/src/main/java/features/payment/Payment.java) | Implements the gateway. Reads and validates card details, then runs the simulated credit check. Tests can supply a predictable credit decision. |
+| [CustomerMenu.java](../refactored/src/main/java/features/console/menu/CustomerMenu.java) | Supplies the payment implementation and passes the same scanner to checkout confirmation and card entry. |
+| `PaymentCheckoutTest.java`, later renamed to [CheckoutServiceTest.java](../refactored/src/test/java/features/orderProcessing/CheckoutServiceTest.java) | Extends the stock regression test to verify that it skips payment. Adds refusal and approval cases. |
+
+### Smells, principles and corrections
+
+| Before | Principle or defect | After |
+| --- | --- | --- |
+| `PaymentCheckout.simulatePaymentValidation()` called the concrete `Payment` class and the random generator directly. Testing an approval or refusal required controlling these dependencies. | Tight coupling and a violation of the **Dependency Inversion Principle (DIP)** | Checkout depends on the small `PaymentGateway` interface. The menu supplies `Payment` and a test can supply a gateway that always approves or refuses. |
+| The same checkout method checked stock and implemented the random credit decision. Changes to credit rules required editing checkout. | Mixed responsibilities under the **Single Responsibility Principle (SRP)** | `Payment` owns the card prompts and payment decision. `PaymentCheckout` owns the stock check and completion of the purchase. |
+| `collectPaymentInformation()` printed a failure message for missing details and returned `void`. Checkout still ran the credit check and could create an order. | Correctness defect | Missing details produce a refusal before the credit check. Refusal preserves stock, the cart and order history. |
+| The checkout prompt and the card prompts each opened a scanner on `System.in`. | Shared input ownership | Both operations read through the scanner already used by `CustomerMenu`. |
+
+### Verification
+
+- **Insufficient stock.** The second item is unavailable. Both stock quantities and the cart are preserved, no order is created, and the gateway is skipped.
+- **Declined payment.** The gateway receives the payable total once. Stock, the cart and order history are preserved.
+- **Approved payment.** The gateway receives the payable total once, inventory decreases by the purchased quantity, one order is recorded, and the cart is cleared.
+- **Incomplete card details.** The parameterized test leaves the card number, expiration date or CVV empty. Each case returns refusal before the credit check runs.
+- **Customer menu flow.** A scripted checkout with an empty card number returns to the cart menu and preserves purchase state.
+
+**Course connection.** The gateway applies Lab 5's dependency inversion exercise to checkout. The fake gateways and injected credit decision apply the testing lecture's test-double technique.
+
+## Extracting the checkout service (SRP)
+
+Previously, changing the confirmation prompt or changing when inventory was deducted both required editing `PaymentCheckout.paymentMenu()`. We applied **Extract Class** to address these two reasons to change. [PaymentCheckout.java](../refactored/src/main/java/features/orderProcessing/PaymentCheckout.java) asks for confirmation and displays the outcome. [CheckoutService.java](../refactored/src/main/java/features/orderProcessing/CheckoutService.java) validates stock, requests payment, records the purchase and clears the cart on approval.
+
+For example, when the second product is unavailable, the service returns `INSUFFICIENT_STOCK` and its label before calling the gateway. The menu uses that label in the existing message. Three service tests exercise the purchase decisions directly. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) exercises the console flow from checkout confirmation through refusal and back to the cart.
+
+## Remaining project smells and defects
+
+| Area and files | What remains in the current code | Principle or defect and possible correction |
+| --- | --- | --- |
+| Account and product interaction in `Customer`, `Admin`, `Auth`, `User` and `Product` | Menus already handle shopping, cart changes and dashboard actions. Account classes still construct scanners or menus. Reviews, authentication and editing still include domain-side console logic. | **SRP** and input ownership. Move the remaining prompts into console classes, then supply one scanner through the session entry points. The console-only category definitions already receive their scanner. |
+| Authentication and roles in `App`, `Auth` and `User` | App indexes the user list with the authentication result even when it is `-1`. Renaming can bypass the uniqueness check used for registration. Session dispatch assumes admin or customer. | Correctness and extensibility. Handle failed login explicitly, share one uniqueness rule and give role dispatch an explicit mapping when another role is required. |
+| Moderation and catalog lookups in `Collection<T>`, `UserModerationMenu` and `ProductManagementMenu` | The collection exposes its mutable list and contains casts specific to users and products. Missing IDs can still reach `get(-1)`. | Information hiding, cohesion and Law of Demeter. Put typed lookups behind named operations and handle missing values before editing or removing anything. |
+| Pricing and promotions in `Cart`, `CartProduct`, `Customer.applyDiscount()` and `Discount` | The pricing formula is repeated and totals are cached in two places. Applying a discount overwrites the cart total, so a later edit to a multi-item discounted cart can produce a total inconsistent with the remaining items. | **DRY** and consistency. Specify how catalog price changes and repeated promotions affect an existing cart. Keep the payable total and its discount rule in `Cart`. Use Strategy if different discount calculations are needed. |
+| Orders and reviews in `Order`, `CartProduct`, `Customer` and `Product` | An order copies cart lines but keeps live product references. Review prompts still work through those references. An average calculated with no ratings can become `NaN`. | Information hiding, the creational lab's shallow-copy issue, **SRP** and a missing boundary case. Capture immutable order-line values, use the product ID for reviews and handle an empty rating list explicitly. |
+| Display in `User`, `Product`, `CartProduct` and `Collection.listCollection()` | Several `toString()` methods print directly and return an empty string. User display currently includes the password. | POLA and information hiding. Move formatted output and its callers together, and define user-facing account display fields explicitly. |
+| Generic editing in `interfaces/Collectable.java` | `modifyCollectable()` couples product and user editing to a console prompt. | Cohesion and separation of responsibilities. Move interactive editing into the appropriate menu and reassess the interface after its callers are migrated. |
+| Weighted random selection in `CustomRandomGenerator.java` | Two empty arrays pass the length check, then fail at the first index access. | Input validation. Add an explicit empty-input case and reuse the original regression scenario. |
+
+## Verified test baseline
+
+| Module | Tests run | Passed | Failed | Errors | Skipped |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `originale` | 72 | 45 | 27 | 0 | 0 |
+| `refactored` | 66 | 66 | 0 | 0 | 0 |
+
+The original counts are from the baseline Maven run. The refactored counts are from the fresh Java 17 build after the payment changes and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, menu, category, filter, payment and checkout tests. The suites cover different scenarios. Track the original failure cases individually when porting tests, especially for behavior still listed under remaining work.
