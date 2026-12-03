@@ -1,6 +1,5 @@
 package features.orderProcessing;
 
-import features.payment.PaymentGateway;
 import features.productManagement.Camera;
 import features.shoppingCart.Cart;
 import features.shoppingCart.CartProduct;
@@ -11,14 +10,13 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Scanner;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-class PaymentCheckoutTest {
+class CheckoutServiceTest {
     private Customer customer;
     private Cart cart;
     private Camera first;
@@ -39,10 +37,13 @@ class PaymentCheckoutTest {
         // The stock changes after the customer adds the Nikon to the cart.
         second.setProductQuantity(1);
 
-        confirmCheckout(
+        CheckoutService service = new CheckoutService(
                 amount -> fail("Insufficient stock must stop checkout before payment"));
+        CheckoutService.Result result = service.checkout(cart, customer);
 
         assertAll(
+                () -> assertEquals(CheckoutService.Status.INSUFFICIENT_STOCK, result.status()),
+                () -> assertEquals("Nikon", result.unavailableProductLabel()),
                 () -> assertEquals(10, first.getProductQuantity(),
                         "A rejected checkout must preserve the first product's stock"),
                 () -> assertEquals(1, second.getProductQuantity()),
@@ -58,12 +59,14 @@ class PaymentCheckoutTest {
     void declinedPaymentPreservesStockCartAndHistory() {
         List<Float> requestedAmounts = new ArrayList<>();
 
-        confirmCheckout(amount -> {
+        CheckoutService service = new CheckoutService(amount -> {
             requestedAmounts.add(amount);
             return false;
         });
+        CheckoutService.Result result = service.checkout(cart, customer);
 
         assertAll(
+                () -> assertEquals(CheckoutService.Status.PAYMENT_DECLINED, result.status()),
                 () -> assertEquals(List.of(180f), requestedAmounts),
                 () -> assertEquals(10, first.getProductQuantity()),
                 () -> assertEquals(1, cart.entryCount()),
@@ -78,12 +81,14 @@ class PaymentCheckoutTest {
         List<Float> chargedAmounts = new ArrayList<>();
         float payableTotal = cart.getTotalPrice();
 
-        confirmCheckout(amount -> {
+        CheckoutService service = new CheckoutService(amount -> {
             chargedAmounts.add(amount);
             return true;
         });
+        CheckoutService.Result result = service.checkout(cart, customer);
 
         assertAll(
+                () -> assertEquals(CheckoutService.Status.SUCCESS, result.status()),
                 () -> assertEquals(List.of(payableTotal), chargedAmounts),
                 () -> assertEquals(8, first.getProductQuantity()),
                 () -> assertEquals(1, customer.getCustomerTransactionHistory()
@@ -92,9 +97,4 @@ class PaymentCheckoutTest {
                 () -> assertEquals(0f, cart.getTotalPrice(), 0.001f));
     }
 
-    private void confirmCheckout(PaymentGateway gateway) {
-        try (Scanner input = new Scanner("yes\n")) {
-            PaymentCheckout.paymentMenu(cart, customer, input, gateway);
-        }
-    }
 }
