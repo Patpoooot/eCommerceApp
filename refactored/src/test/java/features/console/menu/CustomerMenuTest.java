@@ -1,7 +1,12 @@
 package features.console.menu;
 
+import java.util.List;
 import java.util.Scanner;
 
+import features.console.product.CameraCategoryDefinition;
+import features.console.product.ComputerCategoryDefinition;
+import features.console.product.ProductCategoryRegistry;
+import features.orderProcessing.CheckoutService;
 import features.productManagement.Camera;
 import features.productManagement.Product;
 import features.shoppingCart.Cart;
@@ -61,6 +66,42 @@ class CustomerMenuTest {
         menuWithInput("1\nsara\n").showAccountSettings(usersWithOmar());
 
         assertEquals("sara", customer.getUserName());
+    }
+
+    private void buyOneCamera() {
+        cart.addToCart(camera, 1);
+        new CheckoutService(amount -> true).checkout(cart, customer);
+    }
+
+    @Test
+    void navigationOpensAccountSettingsThenLogsOut() {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+        // 3 = account settings, 2 = change password, new password, 4 = log out.
+        menuWithInput("3\n2\nnewpass\n4\n").showNavigation(usersWithOmar(), products, categories);
+
+        assertEquals("newpass", customer.getUserPassword());
+    }
+
+    @Test
+    void historyLetsCustomerRateAPurchasedProduct() {
+        buyOneCamera();
+
+        // Rate the camera: yes, 3 stars, feedback.
+        menuWithInput("yes\n3\nGreat\n").showTransactionHistory();
+
+        assertEquals(1, camera.getCustomerRatings().getCollection().size());
+        assertEquals(3f, camera.getAverageOfStars(), 0.001f);
+    }
+
+    @Test
+    void historyRejectsInvalidRatingBeforeAskingForFeedback() {
+        buyOneCamera();
+
+        // 5 stars is invalid; no feedback line in the input.
+        menuWithInput("yes\n5\n").showTransactionHistory();
+
+        assertTrue(camera.getCustomerRatings().getCollection().isEmpty());
     }
 
     @Test

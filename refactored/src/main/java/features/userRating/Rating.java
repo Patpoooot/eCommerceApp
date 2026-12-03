@@ -7,7 +7,14 @@ public class Rating {
     private String userFeedback;
     private final Customer assosiatedCustomer;
 
+    public static boolean isValidStars(int numberOfStars) {
+        return numberOfStars >= 1 && numberOfStars <= 4;
+    }
+
     public Rating(int numberOfStars, String userFeedback, Customer assosiatedCustomer) {
+        if (!isValidStars(numberOfStars)) {
+            throw new IllegalArgumentException("Rating should be between 1 and 4.");
+        }
         this.numberOfStars = numberOfStars;
         this.userFeedback = userFeedback;
         this.assosiatedCustomer = assosiatedCustomer;

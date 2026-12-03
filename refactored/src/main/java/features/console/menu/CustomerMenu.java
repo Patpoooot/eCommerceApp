@@ -15,8 +15,11 @@ import features.utilityClasses.Collection;
 
 import features.orderProcessing.PaymentCheckout;
 import features.payment.Payment;
+import features.promotions.Discount;
 import features.shoppingCart.Cart;
-import features.console.menu.CartMenu;
+import features.shoppingCart.CartProduct;
+import features.trasnactionHistory.Order;
+import features.userRating.Rating;
 
 public class CustomerMenu {
     private final Customer customer;
@@ -27,6 +30,118 @@ public class CustomerMenu {
         this.customer = customer;
         this.customerCart = customerCart;
         this.sc = sc;
+    }
+
+    public void showNavigation(Collection<User> users, Collection<Product> products,
+            ProductCategoryRegistry categories) {
+        int choice = showWelcome();
+        while (choice != 4) {
+            switch (choice) {
+                case 1:
+                    showShoppingPage(products, categories);
+                    break;
+                case 2:
+                    showCartInterface();
+                    break;
+                case 3:
+                    showAccountSettings(users);
+                    break;
+                case 5:
+                    showTransactionHistory();
+                    break;
+                case 6:
+                    showDiscount();
+                    break;
+                default:
+                    break;
+            }
+            choice = showWelcome();
+        }
+    }
+
+    private int showWelcome() {
+        System.out.println("Welcome back Customer " + customer.getUserName() + " " + customer.getUserID());
+        while (true) {
+            System.out.println("1) Shopping page");
+            System.out.println("2)Your cart");
+            System.out.println("3) Account settings");
+            System.out.println("4) Log out");
+            System.out.println("5) View transaction history");
+            System.out.println("6) apply a discount");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            if (choice >= 1 && choice <= 6) {
+                return choice;
+            }
+        }
+    }
+
+    private void showDiscount() {
+        System.out.println("Generating a discount value");
+        System.out.println(customer.applyDiscount(Discount.tryingToGetDiscount()));
+        System.out.println("Updated Cart Total: $" + customerCart.getTotalPrice());
+    }
+
+    public void showTransactionHistory() {
+        System.out.println("Transaction History:");
+
+        for (Order order : customer.getCustomerTransactionHistory().getCollection()) {
+            System.out.println(order);
+            System.out.println("-----------------------------");
+
+            for (CartProduct cartProduct : order.getOrder().getCollection()) {
+                askForRating(cartProduct.getAssosiatedProduct());
+            }
+        }
+    }
+
+    private void askForRating(Product purchasedProduct) {
+        System.out.println(
+                "Do you want to leave a rating for " + purchasedProduct.getProductLabel() + "? (yes/no)");
+        if (!sc.nextLine().equalsIgnoreCase("yes")) {
+            return;
+        }
+
+        System.out.println("Enter your rating (1-4):");
+        int stars = sc.nextInt();
+        sc.nextLine();
+        // Checked before asking for feedback, so an invalid rating ends the dialog early.
+        if (!Rating.isValidStars(stars)) {
+            System.out.println("Invalid rating value. Rating should be between 1 and 4.");
+            return;
+        }
+
+        System.out.println("Enter your feedback:");
+        customer.rate(purchasedProduct, stars, sc.nextLine());
+        System.out.println("Thank you for your rating!");
+    }
+
+    private int showProductRatings(Collection<Product> products) {
+        while (true) {
+            System.out.println("Enter the number of the product you want to view ratings for enter -1 to exit:");
+            int productNumber = sc.nextInt();
+            sc.nextLine();
+
+            if (productNumber > 0 && productNumber <= products.getCollection().size()) {
+                products.getCollection().get(productNumber - 1).getCustomerRatings().listCollection();
+            } else if (productNumber == -1) {
+                return 0;
+            }
+        }
+    }
+
+    private int showProductRatings(Product product) {
+        while (true) {
+            System.out.println("Enter the number of the product you want to view ratings for enter -1 to exit:");
+            int productNumber = sc.nextInt();
+            sc.nextLine();
+
+            if (productNumber == 1) {
+                product.getCustomerRatings().listCollection();
+            } else if (productNumber == -1) {
+                return 0;
+            }
+        }
     }
 
     public int showCartInterface() {
@@ -121,7 +236,7 @@ public class CustomerMenu {
 
             case 3:
                 products.listCollection();
-                promptToviewProductRatings = customer.viewProductRatingsInterface(products, sc);
+                promptToviewProductRatings = showProductRatings(products);
                 promptToAddToCart = addToCartInterface(products);
 
                 break;
@@ -135,7 +250,7 @@ public class CustomerMenu {
                 else {
                     foundProduct.productInfo();
 
-                    promptToviewProductRatings = customer.viewProductRatingsInterface(foundProduct, sc);
+                    promptToviewProductRatings = showProductRatings(foundProduct);
                     promptToAddToCart = addToCartInterface(foundProduct);
                 }
                 break;
@@ -147,7 +262,7 @@ public class CustomerMenu {
                 else {
                     filteredProducts.listCollection();
 
-                    promptToviewProductRatings = customer.viewProductRatingsInterface(filteredProducts, sc);
+                    promptToviewProductRatings = showProductRatings(filteredProducts);
                     promptToAddToCart = addToCartInterface(filteredProducts);
                 }
                 break;

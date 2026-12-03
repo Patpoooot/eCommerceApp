@@ -1,15 +1,10 @@
 package features.userAuth;
 
-import java.util.List;
-import java.util.Scanner;
-
-import features.console.product.CameraCategoryDefinition;
-import features.console.product.ComputerCategoryDefinition;
-import features.console.product.ProductCategoryRegistry;
-import features.productManagement.Product;
-import features.utilityClasses.Collection;
+import features.productManagement.Camera;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -46,15 +41,24 @@ class CustomerTest {
                 customer.applyDiscount(0.15f));
     }
 
-    @Test
-    void navigationReadsTheGivenInput() {
-        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
-                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+    @ParameterizedTest
+    @ValueSource(ints = {1, 4})
+    void ratingFromOneToFourIsAddedToTheProduct(int stars) {
+        Camera camera = new Camera("Canon", "Camera", 0, 10, 100, "Canon", "50mm");
 
-        // 4 = log out from the customer welcome page.
-        boolean loggedOut = customer.customerNavigation(0, new Collection<User>(), new Collection<Product>(),
-                categories, new Scanner("4\n"));
+        customer.rate(camera, stars, "feedback");
 
-        assertTrue(loggedOut);
+        assertEquals(1, camera.getCustomerRatings().getCollection().size());
+        assertEquals(stars, camera.getAverageOfStars(), 0.001f);
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 5})
+    void ratingOutsideOneToFourIsRejected(int stars) {
+        Camera camera = new Camera("Canon", "Camera", 0, 10, 100, "Canon", "50mm");
+
+        assertThrows(IllegalArgumentException.class, () -> customer.rate(camera, stars, "feedback"));
+
+        assertTrue(camera.getCustomerRatings().getCollection().isEmpty());
     }
 }
