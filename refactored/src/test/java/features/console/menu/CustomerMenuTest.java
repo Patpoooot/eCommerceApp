@@ -34,6 +34,24 @@ class CustomerMenuTest {
     }
 
     @Test
+    void checkoutWithMissingCardNumberReturnsToCartAndPreservesState() {
+        cart.addToCart(camera, 2);
+
+        // Confirm checkout, leave the card number empty, then exit the cart menu.
+        try (Scanner input = new Scanner("2\nyes\n\n12/30\n123\n0\n")) {
+            CustomerMenu menu = new CustomerMenu(customer, cart, input);
+            assertEquals(0, menu.showCartInterface());
+        }
+
+        assertAll(
+                () -> assertEquals(10, camera.getProductQuantity()),
+                () -> assertEquals(1, cart.entryCount()),
+                () -> assertEquals(2, cart.items().get(0).getQuantityInCart()),
+                () -> assertTrue(customer.getCustomerTransactionHistory()
+                        .getCollection().isEmpty()));
+    }
+
+    @Test
     void additionAboveRemainingStockIsReportedAndCartIsUnchanged() {
         cart.addToCart(camera, 6);
         // Add a product, product 1, quantity 6, confirm: 6 + 6 exceeds stock of 10.
