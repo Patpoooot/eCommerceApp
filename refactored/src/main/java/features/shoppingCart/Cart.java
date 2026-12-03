@@ -7,7 +7,6 @@ import features.promotions.DiscountStrategy;
 import features.promotions.NoDiscount;
 import features.utilityClasses.Collection;
 
-// Context of the Strategy pattern: the discount algorithm is delegated to a DiscountStrategy.
 public class Cart {
     // Used only to compare two discount strategies on the same amount.
     private static final float COMPARISON_AMOUNT = 100f;
@@ -15,7 +14,6 @@ public class Cart {
     private final Collection<CartProduct> cartItems = new Collection<>();
     private DiscountStrategy discountStrategy = new NoDiscount();
 
-    // Sum of the item totals, before the cart discount.
     public float getSubtotal() {
         float subtotal = 0;
         for (CartProduct item : cartItems.getCollection()) {
@@ -24,7 +22,6 @@ public class Cart {
         return subtotal;
     }
 
-    // Amount to pay: calculated each time, so it always matches the items.
     public float getTotalPrice() {
         return discountStrategy.apply(getSubtotal());
     }
@@ -33,7 +30,7 @@ public class Cart {
         this.discountStrategy = discountStrategy;
     }
 
-    // Keeps the better discount: the offer is used only if it charges less.
+    // Keeps the offer only if it charges less than the current discount.
     public boolean offerDiscount(DiscountStrategy offered) {
         if (offered.apply(COMPARISON_AMOUNT) < discountStrategy.apply(COMPARISON_AMOUNT)) {
             discountStrategy = offered;
@@ -74,7 +71,6 @@ public class Cart {
         }
     }
 
-    // The single place for the addition rules, so a menu can check before asking to confirm.
     public void validateAddition(Product product, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException(

@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Messages shown after the customer generates a discount.
 class CustomerTest {
     private Customer customer;
 

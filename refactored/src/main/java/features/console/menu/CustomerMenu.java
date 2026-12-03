@@ -66,7 +66,6 @@ public class CustomerMenu {
         return choice;
     }
 
-    // Moved from User.modifyCollectable: the prompt belongs to the console, the data to User.
     public void showAccountSettings() {
         boolean isValidChoice = false;
 
@@ -159,7 +158,6 @@ public class CustomerMenu {
         return choice;
     }
 
-    // Add a product chosen by its number in the displayed list.
     int addToCartInterface(Collection<Product> products) {
         int choice = readAddToCartChoice();
 
@@ -186,7 +184,6 @@ public class CustomerMenu {
         return choice;
     }
 
-    // Add a product that was already found by a search.
     int addToCartInterface(Product product) {
         int choice = readAddToCartChoice();
 
@@ -227,7 +224,7 @@ public class CustomerMenu {
         sc.nextLine();
 
         try {
-            // The cart owns the rule; checking first avoids asking to confirm a rejected addition.
+            // Check before asking to confirm, so a rejected addition is never confirmed.
             customerCart.validateAddition(selectedProduct, quantity);
 
             System.out.println("Do you want to add " + quantity + " " + selectedProduct.getProductLabel()
@@ -242,7 +239,6 @@ public class CustomerMenu {
             customerCart.addToCart(selectedProduct, quantity);
             System.out.println("Product added to cart successfully!");
         } catch (IllegalArgumentException e) {
-            // Display business validation failures without leaving the menu.
             System.out.println(e.getMessage());
         }
     }

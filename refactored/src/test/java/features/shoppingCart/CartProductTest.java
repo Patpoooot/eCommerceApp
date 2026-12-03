@@ -10,7 +10,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Regression tests for the fixed quantity and price bugs (ported from originale).
 class CartProductTest {
     private Camera product;
 
@@ -107,7 +106,6 @@ class CartProductTest {
     @ParameterizedTest
     @ValueSource(ints = {-1, 0, 3, 5})
     void invalidRemovalQuantityIsRejected(int removed) {
-        // Reject non-positive removals and removals larger than the cart quantity.
         CartProduct item = new CartProduct(product, 2);
 
         assertThrows(IllegalArgumentException.class,

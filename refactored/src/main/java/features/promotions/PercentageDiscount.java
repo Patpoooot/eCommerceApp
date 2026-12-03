@@ -1,8 +1,7 @@
 package features.promotions;
 
-// Concrete strategy: removes a fixed share of the amount (0.15 means 15% off).
 public class PercentageDiscount implements DiscountStrategy {
-    private final float rate;
+    private final float rate; // 0.15 means 15% off
 
     public PercentageDiscount(float rate) {
         if (rate < 0 || rate > 1) {

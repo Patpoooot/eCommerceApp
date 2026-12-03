@@ -1,0 +1,62 @@
+package features.console.menu;
+
+import java.util.InputMismatchException;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+
+import features.console.product.ProductCategoryRegistry;
+import features.productManagement.Product;
+import features.userAuth.Admin;
+import features.userAuth.Auth;
+import features.userAuth.Customer;
+import features.userAuth.User;
+import features.utilityClasses.Collection;
+
+public class LoginMenu {
+    private final Collection<User> users;
+    private final Collection<Product> products;
+    private final ProductCategoryRegistry categories;
+    private final Scanner input;
+
+    public LoginMenu(Collection<User> users, Collection<Product> products,
+            ProductCategoryRegistry categories, Scanner input) {
+        this.users = users;
+        this.products = products;
+        this.categories = categories;
+        this.input = input;
+    }
+
+    public void run() {
+        while (input.hasNextLine()) {
+            try {
+                int userIndex = Auth.authMenu(users, input);
+                // Auth has already said why: unknown username, wrong password or taken username.
+                if (userIndex == -1) {
+                    System.out.println("Returning to the login menu.");
+                    continue;
+                }
+                openSession(users.getCollection().get(userIndex), userIndex);
+            } catch (InputMismatchException e) {
+                System.out.println("Please type a number. Returning to the login menu.");
+                skipRestOfLine();
+            } catch (NoSuchElementException e) {
+                // The input ended in the middle of a dialog.
+                return;
+            }
+        }
+    }
+
+    private void openSession(User user, int userIndex) {
+        if (user.getUserAccessLevel() == 1) {
+            ((Admin) user).adminNavigation(userIndex, users, products, categories, input);
+        } else {
+            ((Customer) user).customerNavigation(userIndex, products, categories, input);
+        }
+    }
+
+    private void skipRestOfLine() {
+        if (input.hasNextLine()) {
+            input.nextLine();
+        }
+    }
+}

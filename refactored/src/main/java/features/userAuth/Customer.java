@@ -18,7 +18,6 @@ import features.trasnactionHistory.Order;
 import features.userRating.Rating;
 import features.utilityClasses.Collection;
 
-// Console screens still here receive App's scanner as a parameter; task A4 moves them to CustomerMenu.
 public class Customer extends User {
 
     private final Cart customerCart;
@@ -28,7 +27,6 @@ public class Customer extends User {
         return customerTransactionHistory;
     }
 
-    // Offers the discount to the cart and returns the message; the menu prints it.
     public String applyDiscount(float discountFactor) {
         if (discountFactor == 0) {
             return "No discount this time.";

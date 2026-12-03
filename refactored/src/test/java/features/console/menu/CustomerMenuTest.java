@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Bug: a rejected addition on the shopping page escaped to App and logged the customer out.
 class CustomerMenuTest {
     private Customer customer;
     private Cart cart;

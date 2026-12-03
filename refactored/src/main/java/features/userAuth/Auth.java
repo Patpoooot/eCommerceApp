@@ -64,8 +64,8 @@ public class Auth {
         }
     }
 
-    // Main method for user authentication menu.
-    // Reads from the scanner App owns; it must not close it, or the keyboard closes for everyone.
+    // Main method for user authentication menu
+    // Never close this scanner: it would close the keyboard for the whole app.
     public static int authMenu(Collection<User> users, Scanner sc) {
         boolean isValidChoice = false;
         int choice = -1;

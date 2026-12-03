@@ -9,7 +9,6 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// Regression tests for the fixed cart bugs (ported from originale CartTest and CustomerTest).
 class CartTest {
     private Cart cart;
     private Camera product;
@@ -120,7 +119,6 @@ class CartTest {
         assertEquals(0f, cart.getTotalPrice(), 0.001f);
     }
 
-    // Phase 3: totals are computed from the items, and the discount strategy is kept.
 
     @Test
     void subtotalIgnoresDiscountAndTotalAppliesIt() {
@@ -154,7 +152,6 @@ class CartTest {
 
     @Test
     void removingLastItemAfterDiscountLeavesZeroTotal() {
-        // Ported from originale CustomerTest.
         Camera camera = new Camera("Canon", "Camera", 0, 10, 100, "Canon", "50mm");
         cart.addToCart(camera, 1);
         cart.setDiscountStrategy(new PercentageDiscount(0.5f));

@@ -6,7 +6,7 @@ import features.utilityClasses.Collection;
 public class CartProduct {
     private Product assosiatedProduct;
     private int quantityInCart;
-    // Discounted unit price, captured when the item enters the cart.
+    // Captured when the item enters the cart: later catalogue price changes don't apply.
     private final float unitPrice;
 
     //Constructor
@@ -24,7 +24,6 @@ public class CartProduct {
     }
 
     //getters
-    // Calculated from the quantity, so the two can never disagree.
     public float getTotalPrice() {
         return unitPrice * quantityInCart;
     }

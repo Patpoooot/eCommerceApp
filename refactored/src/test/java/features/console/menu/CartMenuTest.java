@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// The menu receives its Scanner through the constructor, so tests type the answers.
 class CartMenuTest {
     private Cart cart;
     private Camera product;

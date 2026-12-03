@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-// The login menu reads from the scanner App gives it, never from its own.
 class AuthTest {
     private Collection<User> users;
 

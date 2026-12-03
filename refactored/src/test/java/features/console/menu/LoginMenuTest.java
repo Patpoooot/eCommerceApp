@@ -1,0 +1,67 @@
+package features.console.menu;
+
+import java.util.List;
+import java.util.Scanner;
+
+import features.console.product.CameraCategoryDefinition;
+import features.console.product.ComputerCategoryDefinition;
+import features.console.product.ProductCategoryRegistry;
+import features.productManagement.Product;
+import features.userAuth.Customer;
+import features.userAuth.User;
+import features.utilityClasses.Collection;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+@Timeout(5)
+class LoginMenuTest {
+    private Customer amina;
+    private Collection<User> users;
+    private ProductCategoryRegistry categories;
+
+    @BeforeEach
+    void setUp() {
+        amina = new Customer("amina", "secret", 0);
+        users = new Collection<>();
+        users.addCollectable(amina);
+        categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+    }
+
+    private LoginMenu menuWithInput(String input) {
+        return new LoginMenu(users, new Collection<Product>(), categories, new Scanner(input));
+    }
+
+    @Test
+    void failedLoginReturnsToLoginMenu() {
+        // Wrong password, then a correct login that changes the password and logs out.
+        menuWithInput("2\namina\nwrong\n2\namina\nsecret\n3\n2\nnewpass\n4\n").run();
+
+        assertEquals("newpass", amina.getUserPassword());
+    }
+
+    @Test
+    void unknownUsernameReturnsToLoginMenu() {
+        menuWithInput("2\nnobody\nx\n2\namina\nsecret\n3\n2\nnewpass\n4\n").run();
+
+        assertEquals("newpass", amina.getUserPassword());
+    }
+
+    @Test
+    void letterInsteadOfNumberReturnsToLoginMenu() {
+        menuWithInput("abc\n2\namina\nsecret\n3\n2\nnewpass\n4\n").run();
+
+        assertEquals("newpass", amina.getUserPassword());
+    }
+
+    @Test
+    void menuEndsWhenInputEndsInTheMiddleOfADialog() {
+        // The password line is missing.
+        menuWithInput("2\namina\n").run();
+
+        assertEquals("secret", amina.getUserPassword());
+    }
+}

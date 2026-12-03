@@ -25,7 +25,6 @@ public class CheckoutService {
     }
 
     public Result checkout(Cart cart, Customer customer) {
-        // Nothing to buy: stop before asking for card details.
         if (cart.entryCount() == 0) {
             return new Result(Status.EMPTY_CART, null);
         }
