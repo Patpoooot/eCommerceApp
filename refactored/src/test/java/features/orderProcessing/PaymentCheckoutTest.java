@@ -9,6 +9,7 @@ import features.userAuth.Customer;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
@@ -51,6 +52,44 @@ class PaymentCheckoutTest {
                 () -> assertTrue(customer.getCustomerTransactionHistory()
                         .getCollection().isEmpty())
         );
+    }
+
+    @Test
+    void declinedPaymentPreservesStockCartAndHistory() {
+        List<Float> requestedAmounts = new ArrayList<>();
+
+        confirmCheckout(amount -> {
+            requestedAmounts.add(amount);
+            return false;
+        });
+
+        assertAll(
+                () -> assertEquals(List.of(180f), requestedAmounts),
+                () -> assertEquals(10, first.getProductQuantity()),
+                () -> assertEquals(1, cart.entryCount()),
+                () -> assertEquals(2, cart.items().get(0).getQuantityInCart()),
+                () -> assertEquals(180f, cart.getTotalPrice(), 0.001f),
+                () -> assertTrue(customer.getCustomerTransactionHistory()
+                        .getCollection().isEmpty()));
+    }
+
+    @Test
+    void approvedPaymentChargesOnceAndRecordsOneOrder() {
+        List<Float> chargedAmounts = new ArrayList<>();
+        float payableTotal = cart.getTotalPrice();
+
+        confirmCheckout(amount -> {
+            chargedAmounts.add(amount);
+            return true;
+        });
+
+        assertAll(
+                () -> assertEquals(List.of(payableTotal), chargedAmounts),
+                () -> assertEquals(8, first.getProductQuantity()),
+                () -> assertEquals(1, customer.getCustomerTransactionHistory()
+                        .getCollection().size()),
+                () -> assertTrue(cart.items().isEmpty()),
+                () -> assertEquals(0f, cart.getTotalPrice(), 0.001f));
     }
 
     private void confirmCheckout(PaymentGateway gateway) {
