@@ -1,42 +1,63 @@
 package features.payment;
 
-import features.shoppingCart.Cart;
+import features.utilityClasses.CustomRandomGenerator;
 
 import java.util.Scanner;
+import java.util.function.DoublePredicate;
 
-public class Payment {
+public class Payment implements PaymentGateway {
+    private final Scanner input;
+    private final DoublePredicate creditCheck;
 
-    private static Scanner sc = new Scanner(System.in);
+    public Payment(Scanner input) {
+        this(input, Payment::simulateCreditCheck);
+    }
 
-    public static boolean processPayment(Cart userCart) {
-        // Placeholder implementation: Assume payment is always successful
+    public Payment(Scanner input, DoublePredicate creditCheck) {
+        this.input = input;
+        this.creditCheck = creditCheck;
+    }
 
-        // Collect payment information
-        collectPaymentInformation();
+    @Override
+    public boolean pay(float amount) {
+        if (!collectPaymentInformation()) {
+            return false;
+        }
 
-        // Simulate payment processing
+        if (!creditCheck.test(amount)) {
+            System.out.println(
+                    "Not enough credit in your cc maybe try generating a promotion discount :D");
+            return false;
+        }
+
         return true;
     }
 
-    public static void collectPaymentInformation() {
+    private boolean collectPaymentInformation() {
         System.out.println("Enter credit card information:");
         System.out.print("Card Number: ");
-        String cardNumber = sc.nextLine();
+        String cardNumber = input.nextLine();
         System.out.print("Expiration Date: ");
-        String expirationDate = sc.nextLine();
+        String expirationDate = input.nextLine();
         System.out.print("CVV: ");
-        String cvv = sc.nextLine();
+        String cvv = input.nextLine();
 
-        // Placeholder: Validate the payment information (in a real system, you'd perform actual validation)
-        if (isValidPaymentInformation(cardNumber, expirationDate, cvv)) {
-            System.out.println("Payment information is valid.");
-        } else {
+        if (!isValidPaymentInformation(cardNumber, expirationDate, cvv)) {
             System.out.println("Invalid payment information. Payment failed.");
+            return false;
         }
+
+        System.out.println("Payment information is valid.");
+        return true;
     }
 
     private static boolean isValidPaymentInformation(String cardNumber, String expirationDate, String cvv) {
-        // Placeholder: Perform actual validation (e.g., check against a database)
         return !cardNumber.isEmpty() && !expirationDate.isEmpty() && !cvv.isEmpty();
+    }
+
+    private static boolean simulateCreditCheck(double amount) {
+        float[] amounts = {(float) amount, 0f};
+        float[] probabilities = {0.5f, 0.5f};
+        return CustomRandomGenerator.generateNumber(amounts, probabilities) != 0f;
     }
 }

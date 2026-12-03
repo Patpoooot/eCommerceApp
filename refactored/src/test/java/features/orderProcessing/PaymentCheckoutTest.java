@@ -1,5 +1,6 @@
 package features.orderProcessing;
 
+import features.payment.PaymentGateway;
 import features.productManagement.Camera;
 import features.shoppingCart.Cart;
 import features.shoppingCart.CartProduct;
@@ -14,6 +15,7 @@ import java.util.Scanner;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.fail;
 
 class PaymentCheckoutTest {
     private Customer customer;
@@ -36,9 +38,8 @@ class PaymentCheckoutTest {
         // The stock changes after the customer adds the Nikon to the cart.
         second.setProductQuantity(1);
 
-        try (Scanner input = new Scanner("yes\n")) {
-            PaymentCheckout.paymentMenu(cart, customer, input);
-        }
+        confirmCheckout(
+                amount -> fail("Insufficient stock must stop checkout before payment"));
 
         assertAll(
                 () -> assertEquals(10, first.getProductQuantity(),
@@ -50,5 +51,11 @@ class PaymentCheckoutTest {
                 () -> assertTrue(customer.getCustomerTransactionHistory()
                         .getCollection().isEmpty())
         );
+    }
+
+    private void confirmCheckout(PaymentGateway gateway) {
+        try (Scanner input = new Scanner("yes\n")) {
+            PaymentCheckout.paymentMenu(cart, customer, input, gateway);
+        }
     }
 }

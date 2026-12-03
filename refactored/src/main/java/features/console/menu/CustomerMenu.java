@@ -12,6 +12,7 @@ import features.search.SearchProduct;
 import features.utilityClasses.Collection;
 
 import features.orderProcessing.PaymentCheckout;
+import features.payment.Payment;
 import features.shoppingCart.Cart;
 import features.console.menu.CartMenu;
 
@@ -50,7 +51,7 @@ public class CustomerMenu {
 
                 case 2:
                     System.out.println("Proceeding to Checkout...");
-                    PaymentCheckout.paymentMenu(customerCart, customer);
+                    PaymentCheckout.paymentMenu(customerCart, customer, sc, new Payment(sc));
                     break;
 
                 case 0:
