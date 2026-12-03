@@ -97,4 +97,16 @@ class CheckoutServiceTest {
                 () -> assertEquals(0f, cart.getTotalPrice(), 0.001f));
     }
 
+    @Test
+    void emptyCartStopsCheckoutBeforePayment() {
+        Cart emptyCart = new Cart();
+        CheckoutService service = new CheckoutService(
+                amount -> fail("An empty cart must stop checkout before payment"));
+
+        CheckoutService.Result result = service.checkout(emptyCart, customer);
+
+        assertEquals(CheckoutService.Status.EMPTY_CART, result.status());
+        assertTrue(customer.getCustomerTransactionHistory().getCollection().isEmpty());
+    }
+
 }

@@ -10,6 +10,7 @@ import features.userAuth.Customer;
 public class CheckoutService {
     public enum Status {
         SUCCESS,
+        EMPTY_CART,
         INSUFFICIENT_STOCK,
         PAYMENT_DECLINED
     }
@@ -24,6 +25,11 @@ public class CheckoutService {
     }
 
     public Result checkout(Cart cart, Customer customer) {
+        // Nothing to buy: stop before asking for card details.
+        if (cart.entryCount() == 0) {
+            return new Result(Status.EMPTY_CART, null);
+        }
+
         // Check every item before requesting payment or changing stock.
         for (CartProduct item : cart.items()) {
             Product product = item.getAssosiatedProduct();

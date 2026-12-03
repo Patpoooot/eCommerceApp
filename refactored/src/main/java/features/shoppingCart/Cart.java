@@ -3,18 +3,43 @@ package features.shoppingCart;
 import java.util.List;
 
 import features.productManagement.Product;
+import features.promotions.DiscountStrategy;
+import features.promotions.NoDiscount;
 import features.utilityClasses.Collection;
 
+// Context of the Strategy pattern: the discount algorithm is delegated to a DiscountStrategy.
 public class Cart {
-    private final Collection<CartProduct> cartItems = new Collection<>();
-    private float totalPrice = 0;
+    // Used only to compare two discount strategies on the same amount.
+    private static final float COMPARISON_AMOUNT = 100f;
 
-    public float getTotalPrice() {
-        return totalPrice;
+    private final Collection<CartProduct> cartItems = new Collection<>();
+    private DiscountStrategy discountStrategy = new NoDiscount();
+
+    // Sum of the item totals, before the cart discount.
+    public float getSubtotal() {
+        float subtotal = 0;
+        for (CartProduct item : cartItems.getCollection()) {
+            subtotal += item.getTotalPrice();
+        }
+        return subtotal;
     }
 
-    public void setTotalPrice(float total) {
-        totalPrice = total;
+    // Amount to pay: calculated each time, so it always matches the items.
+    public float getTotalPrice() {
+        return discountStrategy.apply(getSubtotal());
+    }
+
+    public void setDiscountStrategy(DiscountStrategy discountStrategy) {
+        this.discountStrategy = discountStrategy;
+    }
+
+    // Keeps the better discount: the offer is used only if it charges less.
+    public boolean offerDiscount(DiscountStrategy offered) {
+        if (offered.apply(COMPARISON_AMOUNT) < discountStrategy.apply(COMPARISON_AMOUNT)) {
+            discountStrategy = offered;
+            return true;
+        }
+        return false;
     }
 
     public Collection<CartProduct> getCartItems() {
@@ -39,6 +64,18 @@ public class Cart {
     }
 
     public void addToCart(Product product, int quantity) {
+        validateAddition(product, quantity);
+
+        CartProduct existingProduct = findProductInCart(product);
+        if (existingProduct != null) {
+            existingProduct.incrementQuantityInCart(quantity);
+        } else {
+            cartItems.addCollectable(new CartProduct(product, quantity));
+        }
+    }
+
+    // The single place for the addition rules, so a menu can check before asking to confirm.
+    public void validateAddition(Product product, int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException(
                     "Quantity to add must be greater than zero.");
@@ -53,17 +90,6 @@ public class Cart {
         if ((long) currentQuantity + quantity > product.getProductQuantity()) {
             throw new IllegalArgumentException(
                     "Not enough quantity in stock.");
-        }
-
-        if (existingProduct != null) {
-            existingProduct.incrementQuantityInCart(quantity);
-            totalPrice += product.getProductPrice()
-                    * (1 - product.getProductDiscountPercent() / 100)
-                    * quantity;
-        } else {
-            CartProduct productToAdd = new CartProduct(product, quantity);
-            cartItems.addCollectable(productToAdd);
-            totalPrice += productToAdd.getTotalPrice();
         }
     }
 
@@ -87,21 +113,11 @@ public class Cart {
         CartProduct item = findByProductId(productId);
         // CartProduct validates before changing its state.
         item.decrementQuantityInCart(quantity, cartItems);
-        totalPrice -= item.getAssosiatedProduct().getProductPrice()
-                * (1 - item.getAssosiatedProduct().getProductDiscountPercent() / 100)
-                * quantity;
-        if (entryCount() == 0) {
-            totalPrice = 0;
-        }
     }
 
     public void removeProduct(int productId) {
         CartProduct item = findByProductId(productId);
-        totalPrice -= item.getTotalPrice();
         item.removeCartProduct(cartItems);
-        if (entryCount() == 0) {
-            totalPrice = 0;
-        }
     }
 
     private CartProduct findByProductId(int productId) {
@@ -113,9 +129,10 @@ public class Cart {
         throw new IllegalArgumentException("Product not found in cart.");
     }
 
+    // After a purchase the next cart starts without a discount.
     public void clearCart() {
         cartItems.getCollection().clear();
-        totalPrice = 0;
+        discountStrategy = new NoDiscount();
     }
 
 }

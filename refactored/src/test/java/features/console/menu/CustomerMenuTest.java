@@ -34,6 +34,15 @@ class CustomerMenuTest {
     }
 
     @Test
+    void checkoutWithEmptyCartDoesNotAskForCardDetails() {
+        // Checkout, confirm, then exit: no card details in the input.
+        CustomerMenu menu = menuWithInput("2\nyes\n0\n");
+
+        assertEquals(0, menu.showCartInterface());
+        assertTrue(customer.getCustomerTransactionHistory().getCollection().isEmpty());
+    }
+
+    @Test
     void checkoutWithMissingCardNumberReturnsToCartAndPreservesState() {
         cart.addToCart(camera, 2);
 
@@ -105,5 +114,16 @@ class CustomerMenuTest {
         assertEquals(1, choice);
         assertEquals(6, cart.items().get(0).getQuantityInCart());
         assertEquals(600f, cart.getTotalPrice(), 0.001f);
+    }
+
+    @Test
+    void additionThatCannotSucceedIsRejectedBeforeConfirmation() {
+        cart.addToCart(camera, 6);
+        // No confirmation in the input: the menu must reject 6 + 6 before asking for one.
+        CustomerMenu menu = menuWithInput("1\n1\n6\n");
+
+        menu.addToCartInterface(products);
+
+        assertEquals(6, cart.items().get(0).getQuantityInCart());
     }
 }

@@ -77,6 +77,17 @@ class CartProductTest {
     }
 
     @Test
+    void unitPriceIsCapturedWhenItemEntersCart() {
+        // Agreed rule: a later catalogue change does not reprice the cart line.
+        CartProduct item = new CartProduct(product, 1);
+        product.setProductPrice(200);
+
+        item.incrementQuantityInCart(1);
+
+        assertEquals(180f, item.getTotalPrice(), 0.001f);
+    }
+
+    @Test
     void negativeInitialQuantityIsRejected() {
         assertThrows(IllegalArgumentException.class,
                 () -> new CartProduct(product, -2));

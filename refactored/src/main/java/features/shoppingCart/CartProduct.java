@@ -6,7 +6,8 @@ import features.utilityClasses.Collection;
 public class CartProduct {
     private Product assosiatedProduct;
     private int quantityInCart;
-    private float totalPrice;
+    // Discounted unit price, captured when the item enters the cart.
+    private final float unitPrice;
 
     //Constructor
     public CartProduct(Product assosiatedProduct, int quantityInCart) {
@@ -18,14 +19,14 @@ public class CartProduct {
 
         this.assosiatedProduct = assosiatedProduct;
         this.quantityInCart = quantityInCart;
-        this.totalPrice = assosiatedProduct.getProductPrice()
-                * (1 - assosiatedProduct.getProductDiscountPercent() / 100)
-                * quantityInCart;
+        this.unitPrice = assosiatedProduct.getProductPrice()
+                * (1 - assosiatedProduct.getProductDiscountPercent() / 100);
     }
 
     //getters
+    // Calculated from the quantity, so the two can never disagree.
     public float getTotalPrice() {
-        return totalPrice;
+        return unitPrice * quantityInCart;
     }
 
     public int getQuantityInCart() {
@@ -45,9 +46,6 @@ public class CartProduct {
         }
 
         quantityInCart += quantity;
-        totalPrice += assosiatedProduct.getProductPrice()
-                * (1 - assosiatedProduct.getProductDiscountPercent() / 100)
-                * quantity;
     }
 
     public void decrementQuantityInCart(int quantity, Collection<CartProduct> cartProducts) {
@@ -63,11 +61,8 @@ public class CartProduct {
         }
 
         quantityInCart -= quantity;
-        totalPrice -= assosiatedProduct.getProductPrice() * (1 - assosiatedProduct.getProductDiscountPercent() / 100)
-                * quantity;
         //Handle scenario where quantity = 0
         if (quantityInCart == 0) {
-            totalPrice = 0;
             removeCartProduct(cartProducts);
         }
     }
@@ -81,7 +76,7 @@ public class CartProduct {
         System.out.println("Product's name: " + assosiatedProduct.getProductLabel());
         System.out.println("Price per unit: " + assosiatedProduct.getProductPrice());
         System.out.println("Quantity in cart: " + quantityInCart);
-        System.out.println("Total price: " + totalPrice);
+        System.out.println("Total price: " + getTotalPrice());
         return "";
     }
 

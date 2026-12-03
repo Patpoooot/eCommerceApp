@@ -8,6 +8,7 @@ import java.util.Random;
 import features.orderProcessing.PaymentCheckout;
 import features.productManagement.Product;
 import features.promotions.Discount;
+import features.promotions.PercentageDiscount;
 import features.search.FilteredProducts;
 import features.search.SearchProduct;
 import features.shoppingCart.Cart;
@@ -27,14 +28,18 @@ public class Customer extends User {
         return customerTransactionHistory;
     }
 
-    // Add this method to the Customer class
-    public void applyDiscount(float discountFactor) {
-
-        float discountedTotal = customerCart.getTotalPrice() * (1 - discountFactor);
-        customerCart.setTotalPrice(discountedTotal);
-        System.out.println("Discount of " + discountFactor * 100 + "% applied successfully!");
-        System.out.println("Updated Cart Total: $" + discountedTotal);
-
+    // Offers the discount to the cart and returns the message; the menu prints it.
+    public String applyDiscount(float discountFactor) {
+        if (discountFactor == 0) {
+            return "No discount this time.";
+        }
+        // Whole percent: 0.15f * 100 would print as 15.000001.
+        int percent = Math.round(discountFactor * 100);
+        if (customerCart.offerDiscount(new PercentageDiscount(discountFactor))) {
+            return "Discount of " + percent + "% applied successfully!";
+        }
+        return "Discount of " + percent
+                + "% is not better than your current discount. Keeping the current one.";
     }
 
     public void viewTransactionHistory() {
@@ -133,7 +138,8 @@ public class Customer extends User {
             if (choice == 6) {
                 System.out.println("Generating a discount value");
                 float discountPercentage = Discount.tryingToGetDiscount();
-                applyDiscount(discountPercentage);
+                System.out.println(applyDiscount(discountPercentage));
+                System.out.println("Updated Cart Total: $" + customerCart.getTotalPrice());
                 isValidChoice = true;
             }
         }

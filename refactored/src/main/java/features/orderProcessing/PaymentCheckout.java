@@ -24,6 +24,10 @@ public class PaymentCheckout {
             System.out.println("Payment successful! Thank you for your purchase.");
             return;
         }
+        if (result.status() == CheckoutService.Status.EMPTY_CART) {
+            System.out.println("Your cart is empty. Add a product before checking out.");
+            return;
+        }
         if (result.status() == CheckoutService.Status.INSUFFICIENT_STOCK) {
             System.out.println("Quantity in stock for " + result.unavailableProductLabel()
                     + " is not sufficient");

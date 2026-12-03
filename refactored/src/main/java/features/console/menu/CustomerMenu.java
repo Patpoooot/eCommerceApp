@@ -197,21 +197,19 @@ public class CustomerMenu {
         int quantity = sc.nextInt();
         sc.nextLine();
 
-        if (quantity > selectedProduct.getProductQuantity()) {
-            System.out.println("Not enough quantity in stock. Please choose a smaller quantity.");
-            return;
-        }
-
-        System.out.println("Do you want to add " + quantity + " " + selectedProduct.getProductLabel()
-                + "(s) to your cart? (yes/no)");
-        String addToCartChoice = sc.nextLine();
-
-        if (!addToCartChoice.equalsIgnoreCase("yes")) {
-            System.out.println("Product not added to cart.");
-            return;
-        }
-
         try {
+            // The cart owns the rule; checking first avoids asking to confirm a rejected addition.
+            customerCart.validateAddition(selectedProduct, quantity);
+
+            System.out.println("Do you want to add " + quantity + " " + selectedProduct.getProductLabel()
+                    + "(s) to your cart? (yes/no)");
+            String addToCartChoice = sc.nextLine();
+
+            if (!addToCartChoice.equalsIgnoreCase("yes")) {
+                System.out.println("Product not added to cart.");
+                return;
+            }
+
             customerCart.addToCart(selectedProduct, quantity);
             System.out.println("Product added to cart successfully!");
         } catch (IllegalArgumentException e) {
