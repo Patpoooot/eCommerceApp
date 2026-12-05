@@ -14,7 +14,7 @@ patterns and clean code, while preserving its behavior.
 ## Structure
 - `originale/`: the original code with its behavior unchanged, moved into a Maven layout with a baseline test suite
 - `refactored/`: the refactored version (Maven project; code in `src/main/java`, tests in `src/test/java`)
-- `docs/`: the refactoring log, with the complexity metrics
+- `docs/`: the refactoring log, with the complexity metrics, and the UML class diagrams
 
 ## How to run
 **Requirements:**
@@ -58,3 +58,7 @@ java -cp target/classes App
 
 ## Refactoring log
 See [docs/refactoring-log.md](docs/refactoring-log.md)
+
+## UML diagrams
+- [docs/class_diagramme.png](docs/class_diagramme.png): the domain model, with the discount Strategy, the immutable order lines and the product categories
+- [docs/checkout_diagramme.png](docs/checkout_diagramme.png): the console flow from `App` to checkout, with the two interfaces the menus depend on, `PaymentGateway` and `PasswordInput`
