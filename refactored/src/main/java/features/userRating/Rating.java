@@ -5,19 +5,19 @@ import features.userAuth.Customer;
 public class Rating {
     private int numberOfStars;
     private String userFeedback;
-    private final Customer assosiatedCustomer;
+    private final Customer associatedCustomer;
 
     public static boolean isValidStars(int numberOfStars) {
         return numberOfStars >= 1 && numberOfStars <= 4;
     }
 
-    public Rating(int numberOfStars, String userFeedback, Customer assosiatedCustomer) {
+    public Rating(int numberOfStars, String userFeedback, Customer associatedCustomer) {
         if (!isValidStars(numberOfStars)) {
             throw new IllegalArgumentException("Rating should be between 1 and 4.");
         }
         this.numberOfStars = numberOfStars;
         this.userFeedback = userFeedback;
-        this.assosiatedCustomer = assosiatedCustomer;
+        this.associatedCustomer = associatedCustomer;
     }
 
     public int getNumberOfStars() {
@@ -44,7 +44,7 @@ public class Rating {
 
     public String toString() {
         System.out.println("&_______________________________&");
-        System.out.println(assosiatedCustomer.getUserName());
+        System.out.println(associatedCustomer.getUserName());
         ratingMention();
         System.out.println("-----------------------");
         System.out.println(userFeedback);

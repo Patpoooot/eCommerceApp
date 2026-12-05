@@ -39,10 +39,6 @@ public class Cart {
         return false;
     }
 
-    public Collection<CartProduct> getCartItems() {
-        return cartItems;
-    }
-
     public int entryCount() {
         return cartItems.getCollection().size();
     }
@@ -57,7 +53,7 @@ public class Cart {
             throw new IllegalArgumentException("Invalid index. No product found.");
         }
         return cartItems.getCollection().get(index)
-                .getAssosiatedProduct().getProductID();
+                .getAssociatedProduct().getProductID();
     }
 
     public void addToCart(Product product, int quantity) {
@@ -92,7 +88,7 @@ public class Cart {
     // Helper method to find a product in the cart
     private CartProduct findProductInCart(Product product) {
         for (CartProduct cartProduct : cartItems.getCollection()) {
-            if (cartProduct.getAssosiatedProduct().equals(product)) {
+            if (cartProduct.getAssociatedProduct().equals(product)) {
                 return cartProduct;
             }
         }
@@ -102,7 +98,7 @@ public class Cart {
     public void increaseQuantity(int productId, int quantity) {
         CartProduct item = findByProductId(productId);
         // Reuse quantity and stock validation.
-        addToCart(item.getAssosiatedProduct(), quantity);
+        addToCart(item.getAssociatedProduct(), quantity);
     }
 
     public void decreaseQuantity(int productId, int quantity) {
@@ -118,7 +114,7 @@ public class Cart {
 
     private CartProduct findByProductId(int productId) {
         for (CartProduct item : cartItems.getCollection()) {
-            if (item.getAssosiatedProduct().getProductID() == productId) {
+            if (item.getAssociatedProduct().getProductID() == productId) {
                 return item;
             }
         }

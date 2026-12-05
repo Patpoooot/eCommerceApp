@@ -17,8 +17,8 @@ import features.orderProcessing.PaymentCheckout;
 import features.payment.Payment;
 import features.promotions.Discount;
 import features.shoppingCart.Cart;
-import features.shoppingCart.CartProduct;
 import features.trasnactionHistory.Order;
+import features.trasnactionHistory.OrderLine;
 import features.userRating.Rating;
 
 public class CustomerMenu {
@@ -47,7 +47,7 @@ public class CustomerMenu {
                     showAccountSettings(users);
                     break;
                 case 5:
-                    showTransactionHistory();
+                    showTransactionHistory(products);
                     break;
                 case 6:
                     showDiscount();
@@ -82,15 +82,21 @@ public class CustomerMenu {
         System.out.println("Updated Cart Total: $" + customerCart.getTotalPrice());
     }
 
-    public void showTransactionHistory() {
+    public void showTransactionHistory(Collection<Product> products) {
         System.out.println("Transaction History:");
 
         for (Order order : customer.getCustomerTransactionHistory().getCollection()) {
             System.out.println(order);
             System.out.println("-----------------------------");
 
-            for (CartProduct cartProduct : order.getOrder().getCollection()) {
-                askForRating(cartProduct.getAssosiatedProduct());
+            for (OrderLine line : order.getLines()) {
+                // The admin may have removed the product since the purchase.
+                int index = products.findProductById(line.getProductId());
+                if (index == -1) {
+                    System.out.println(line.getLabel() + " is no longer sold, so it cannot be rated.");
+                } else {
+                    askForRating(products.getCollection().get(index));
+                }
             }
         }
     }
