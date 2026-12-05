@@ -66,7 +66,11 @@ public class ProductManagementMenu {
         System.out.println("Enter the ID of the product to modify:");
         Product product = readKnownProduct(products);
         if (product != null) {
-            editProduct(product);
+            try {
+                editProduct(product);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Product was not changed. " + e.getMessage());
+            }
         }
     }
 
@@ -83,13 +87,15 @@ public class ProductManagementMenu {
             switch (choice) {
                 case 1:
                     System.out.println("Enter new price:");
-                    product.setProductPrice(sc.nextFloat());
+                    float price = sc.nextFloat();
                     sc.nextLine();
+                    product.setProductPrice(price);
                     return;
                 case 2:
                     System.out.println("Enter new quantity:");
-                    product.setProductQuantity(sc.nextInt());
+                    int quantity = sc.nextInt();
                     sc.nextLine();
+                    product.setProductQuantity(quantity);
                     return;
                 case 3:
                     System.out.println("Enter new description:");
@@ -97,8 +103,9 @@ public class ProductManagementMenu {
                     return;
                 case 4:
                     System.out.println("Enter new percentage:");
-                    product.setProductDiscountPercent(sc.nextFloat());
+                    float discount = sc.nextFloat();
                     sc.nextLine();
+                    product.setProductDiscountPercent(discount);
                     return;
                 case 5:
                     System.out.println("Enter new label:");
@@ -134,8 +141,12 @@ public class ProductManagementMenu {
                     + categories.categoryCodes() + ".");
             return;
         }
-        products.addCollectable(definition.create(data, sc));
-        System.out.println("Product added successfully!");
+        try {
+            products.addCollectable(definition.create(data, sc));
+            System.out.println("Product added successfully!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Product was not added. " + e.getMessage());
+        }
     }
 
     private ProductCommonData readCommonProductData() {

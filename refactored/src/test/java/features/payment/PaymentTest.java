@@ -14,7 +14,10 @@ class PaymentTest {
     @ValueSource(strings = {
             "\n12/30\n123\n",
             "1234\n\n123\n",
-            "1234\n12/30\n\n"
+            "1234\n12/30\n\n",
+            "  \n12/30\n123\n",
+            "1234\n\t\n123\n",
+            "1234\n12/30\n  \n"
     })
     void missingCardDetailsAreRejectedBeforeCreditCheck(String answers) {
         try (Scanner input = new Scanner(answers)) {

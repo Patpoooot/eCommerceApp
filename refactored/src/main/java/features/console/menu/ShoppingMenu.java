@@ -50,13 +50,16 @@ final class ShoppingMenu {
             case 2:
                 Collection<Product> filteredProducts = promptForFilter(products, categories);
 
-                if (filteredProducts == null)
-                    System.out.println("No product(s) found");
-                else {
-                    ProductView.printNumbered(filteredProducts);
-                    ratings.showProductRatings(filteredProducts);
-                    addToCartInterface(filteredProducts);
+                if (filteredProducts == null) {
+                    break;
                 }
+                if (filteredProducts.getCollection().isEmpty()) {
+                    System.out.println("No products match this filter.");
+                    break;
+                }
+                ProductView.printNumbered(filteredProducts);
+                ratings.showProductRatings(filteredProducts);
+                addToCartInterface(filteredProducts);
                 break;
             case 4:
                 System.out.println("Going back");

@@ -45,7 +45,7 @@ public class CustomerMenu {
                     showShoppingPage(products, categories);
                     break;
                 case 2:
-                    showCartInterface();
+                    showCartInterface(products);
                     break;
                 case 3:
                     showAccountSettings(users);
@@ -122,7 +122,7 @@ public class CustomerMenu {
         ConsoleBox.print("Order " + order.getOrderID(), rows);
     }
 
-    public int showCartInterface() {
+    public int showCartInterface(Collection<Product> products) {
         int choice = -1;
 
         while (choice != 0) {
@@ -146,7 +146,7 @@ public class CustomerMenu {
 
                 case 2:
                     System.out.println("Proceeding to Checkout...");
-                    PaymentCheckout.paymentMenu(customerCart, customer, sc, new Payment(sc));
+                    PaymentCheckout.paymentMenu(customerCart, customer, sc, new Payment(sc), products);
                     break;
 
                 case 0:

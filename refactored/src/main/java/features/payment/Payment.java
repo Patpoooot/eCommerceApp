@@ -52,7 +52,7 @@ public class Payment implements PaymentGateway {
     }
 
     private static boolean isValidPaymentInformation(String cardNumber, String expirationDate, String cvv) {
-        return !cardNumber.isEmpty() && !expirationDate.isEmpty() && !cvv.isEmpty();
+        return !cardNumber.isBlank() && !expirationDate.isBlank() && !cvv.isBlank();
     }
 
     private static boolean simulateCreditCheck(double amount) {

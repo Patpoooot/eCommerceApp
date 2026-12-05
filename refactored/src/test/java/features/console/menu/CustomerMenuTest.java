@@ -160,7 +160,7 @@ class CustomerMenuTest {
 
     private void buyOneCamera() {
         cart.addToCart(camera, 1);
-        new CheckoutService(amount -> true).checkout(cart, customer);
+        new CheckoutService(amount -> true, products).checkout(cart, customer);
     }
 
     @Test
@@ -219,7 +219,7 @@ class CustomerMenuTest {
         // Checkout, confirm, then exit: no card details in the input.
         CustomerMenu menu = menuWithInput("2\nyes\n0\n");
 
-        assertEquals(0, menu.showCartInterface());
+        assertEquals(0, menu.showCartInterface(products));
         assertTrue(customer.getCustomerTransactionHistory().getCollection().isEmpty());
     }
 
@@ -230,7 +230,7 @@ class CustomerMenuTest {
         // Confirm checkout, leave the card number empty, then exit the cart menu.
         try (Scanner input = new Scanner("2\nyes\n\n12/30\n123\n0\n")) {
             CustomerMenu menu = new CustomerMenu(customer, cart, input, () -> input.nextLine());
-            assertEquals(0, menu.showCartInterface());
+            assertEquals(0, menu.showCartInterface(products));
         }
 
         assertAll(
@@ -239,6 +239,19 @@ class CustomerMenuTest {
                 () -> assertEquals(2, cart.items().get(0).getQuantityInCart()),
                 () -> assertTrue(customer.getCustomerTransactionHistory()
                         .getCollection().isEmpty()));
+    }
+
+    @Test
+    void filterWithNoMatchesReturnsWithoutAskingForAProduct() {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+
+        String output = outputOf(() -> menuWithInput("2\n3\n200\n300\n")
+                .showShoppingPage(products, categories));
+
+        assertTrue(output.contains("No products match this filter."));
+        assertFalse(output.contains("Enter a product number"));
+        assertFalse(output.contains("Add to cart: choose an action"));
     }
 
     @Test

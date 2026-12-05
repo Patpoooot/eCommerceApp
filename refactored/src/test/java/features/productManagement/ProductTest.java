@@ -30,6 +30,33 @@ class ProductTest {
     }
 
     @Test
+    void constructorRejectsInvalidProductData() {
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new Camera("Canon", "Camera", 150, 10, 100, "Canon", "50mm")),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new Camera("Canon", "Camera", 0, -1, 100, "Canon", "50mm")),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> new Camera("Canon", "Camera", 0, 10, -1, "Canon", "50mm")));
+    }
+
+    @Test
+    void invalidEditsPreservePreviousValues() {
+        assertAll(
+                () -> assertThrows(IllegalArgumentException.class, () -> product.setProductPrice(-1)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> product.setProductPrice(Float.POSITIVE_INFINITY)),
+                () -> assertThrows(IllegalArgumentException.class, () -> product.setProductQuantity(-1)),
+                () -> assertThrows(IllegalArgumentException.class, () -> product.setProductDiscountPercent(-1)),
+                () -> assertThrows(IllegalArgumentException.class, () -> product.setProductDiscountPercent(150)),
+                () -> assertThrows(IllegalArgumentException.class,
+                        () -> product.setProductDiscountPercent(Float.NaN)));
+        assertEquals(100f, product.getProductPrice());
+        assertEquals(10, product.getProductQuantity());
+        assertEquals(0f, product.getProductDiscountPercent());
+    }
+
+    @Test
     void productsReceiveDifferentIds() {
         Camera other = new Camera("Nikon", "Camera", 0, 5, 200,
                                   "Nikon", "35mm");

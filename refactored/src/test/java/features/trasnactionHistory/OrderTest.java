@@ -5,7 +5,6 @@ import java.io.PrintStream;
 
 import features.productManagement.Camera;
 import features.shoppingCart.Cart;
-import features.shoppingCart.CartProduct;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -39,9 +38,8 @@ class OrderTest {
     @Test
     void laterCartQuantityChangeDoesNotChangeOrderQuantity() {
         Order order = placeOrder();
-        CartProduct cartItem = cart.items().get(0);
 
-        cartItem.incrementQuantityInCart(1);
+        cart.increaseQuantity(camera.getProductID(), 1);
 
         assertEquals(2, order.getLines().get(0).getQuantity());
     }

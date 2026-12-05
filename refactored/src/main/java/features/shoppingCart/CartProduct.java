@@ -37,7 +37,7 @@ public class CartProduct {
         return associatedProduct;
     }
 
-    public void incrementQuantityInCart(int quantity) {
+    void incrementQuantityInCart(int quantity) {
         if (quantity <= 0) {
             throw new IllegalArgumentException(
                     "Quantity to add must be greater than zero.");
@@ -46,7 +46,7 @@ public class CartProduct {
         quantityInCart += quantity;
     }
 
-    public void decrementQuantityInCart(int quantity, Collection<CartProduct> cartProducts) {
+    void decrementQuantityInCart(int quantity, Collection<CartProduct> cartProducts) {
         if (quantity <= 0) {
             throw new IllegalArgumentException(
                     "Quantity to remove must be greater than zero.");
@@ -63,7 +63,7 @@ public class CartProduct {
         }
     }
 
-    public void removeCartProduct(Collection<CartProduct> cartProducts) {
+    void removeCartProduct(Collection<CartProduct> cartProducts) {
         cartProducts.removeCollectable(this);
     }
 

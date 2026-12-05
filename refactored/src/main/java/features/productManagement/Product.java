@@ -32,14 +32,13 @@ public abstract class Product {
     }
 
     public Product(String label, String desc, float discount, int quantity, float price) {
+        productDiscountPercent = validatedDiscount(discount);
+        productQuantity = validatedQuantity(quantity);
+        productPrice = validatedPrice(price);
         productID = Product.productCounter;
         Product.productCounter++;
         productLabel = label;
         productDesc = desc;
-
-        productDiscountPercent = discount;
-        productQuantity = quantity;
-        productPrice = price;
 
         customersRatings = new Collection<Rating>();
 
@@ -90,19 +89,40 @@ public abstract class Product {
 
     public void setProductDiscountPercent(float discount) {
 
-        productDiscountPercent = discount;
+        productDiscountPercent = validatedDiscount(discount);
 
     }
 
     public void setProductQuantity(int quan) {
 
-        productQuantity = quan;
+        productQuantity = validatedQuantity(quan);
 
     }
 
     public void setProductPrice(float price) {
 
-        productPrice = price;
+        productPrice = validatedPrice(price);
+    }
+
+    private static float validatedDiscount(float discount) {
+        if (!Float.isFinite(discount) || discount < 0f || discount > 100f) {
+            throw new IllegalArgumentException("Discount must be between 0 and 100.");
+        }
+        return discount;
+    }
+
+    private static int validatedQuantity(int quantity) {
+        if (quantity < 0) {
+            throw new IllegalArgumentException("Stock quantity cannot be negative.");
+        }
+        return quantity;
+    }
+
+    private static float validatedPrice(float price) {
+        if (!Float.isFinite(price) || price < 0f) {
+            throw new IllegalArgumentException("Price must be finite and non-negative.");
+        }
+        return price;
     }
 
     public abstract String productCategory();
