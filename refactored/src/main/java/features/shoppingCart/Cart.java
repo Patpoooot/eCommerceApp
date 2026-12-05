@@ -39,10 +39,6 @@ public class Cart {
         return false;
     }
 
-    public Collection<CartProduct> getCartItems() {
-        return cartItems;
-    }
-
     public int entryCount() {
         return cartItems.getCollection().size();
     }

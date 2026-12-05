@@ -121,6 +121,19 @@ For example, when the second product is unavailable, the service returns `INSUFF
 
 An empty cart used to ask for card details, then the credit check always declined a payment of 0. The service now returns `EMPTY_CART` before any payment, and the menu says the cart is empty.
 
+## Order history
+
+**Added** [OrderLine.java](../refactored/src/main/java/features/trasnactionHistory/OrderLine.java). **Changed** [Order.java](../refactored/src/main/java/features/trasnactionHistory/Order.java), [CartProduct.java](../refactored/src/main/java/features/shoppingCart/CartProduct.java), [Cart.java](../refactored/src/main/java/features/shoppingCart/Cart.java), [CheckoutService.java](../refactored/src/main/java/features/orderProcessing/CheckoutService.java) and [CustomerMenu.java](../refactored/src/main/java/features/console/menu/CustomerMenu.java).
+
+| Before | Principle or defect | After |
+| --- | --- | --- |
+| An order copied each cart line as a new `CartProduct`, which recalculated the price from the catalogue and kept a live product reference. After a price rise the order showed 300 for a purchase that charged 200, and renaming the product rewrote past orders. | Shallow copy and immutability | An order holds immutable `OrderLine` values: product ID, label, the unit price from the cart, quantity and line total. Catalogue edits no longer change a past order. |
+| `Order.toString()` appended each `CartProduct`, whose `toString()` printed and returned `""`. The items appeared above the "Order ID" header. | **POLA** | `Order` and `OrderLine` return text and print nothing. The items are listed under the header. |
+| The history rated products through the reference stored in the order. | Information hiding | The history finds the product by ID in the catalogue. A product the admin removed is reported as no longer sold and is not rated. |
+| `Cart.getCartItems()` returned the cart's own mutable list. | Information hiding | Removed; callers use the read-only `items()`. |
+
+**Verification.** [OrderTest.java](../refactored/src/test/java/features/trasnactionHistory/OrderTest.java) keeps the 3 original order tests and adds catalogue edits after the order, the cart price kept after a price rise, and a description that prints nothing. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that a removed product is not offered for rating.
+
 ## Empty-input boundary cases
 
 **Changed** [Product.java](../refactored/src/main/java/features/productManagement/Product.java) and [CustomRandomGenerator.java](../refactored/src/main/java/features/utilityClasses/CustomRandomGenerator.java).
@@ -139,7 +152,6 @@ An empty cart used to ask for card details, then the credit check always decline
 | Console code in `Auth` | `Auth` in the account package still prints the login and registration prompts. Letters typed inside a customer or admin menu send the user back to the login menu. | **SRP**. Move the prompts into `LoginMenu` and keep the account rules in `Auth`. |
 | Roles in `LoginMenu` | Session dispatch assumes admin or customer. | Extensibility. Give role dispatch an explicit mapping when another role is required. |
 | Lookups in `Collection<T>` | The collection exposes its mutable list and contains casts specific to users and products. Missing IDs are now handled by the menus. | Information hiding and cohesion. Put typed lookups behind named operations. |
-| Orders and reviews in `Order`, `CartProduct`, `Customer` and `Product` | An order copies cart lines but keeps live product references. Review prompts still work through those references. | Information hiding, the creational lab's shallow-copy issue and **SRP**. Capture immutable order-line values and use the product ID for reviews. |
 | Display in `User`, `Product`, `CartProduct` and `Collection.listCollection()` | Several `toString()` methods print directly and return an empty string. User display currently includes the password. | POLA and information hiding. Move formatted output and its callers together, and define user-facing account display fields explicitly. |
 
 ## Verified test baseline
@@ -147,6 +159,6 @@ An empty cart used to ask for card details, then the credit check always decline
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 128 | 128 | 0 | 0 | 0 |
+| `refactored` | 135 | 135 | 0 | 0 | 0 |
 
-The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after console code left `Admin` and `Product` and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
+The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the order-line change and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.

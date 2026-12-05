@@ -42,7 +42,7 @@ public class CheckoutService {
             return new Result(Status.PAYMENT_DECLINED, null);
         }
 
-        Order order = new Order(cart.getCartItems(), totalToPay, customer.getUserName());
+        Order order = new Order(cart.items(), totalToPay, customer.getUserName());
         for (CartProduct item : cart.items()) {
             Product product = item.getAssosiatedProduct();
             product.setProductQuantity(product.getProductQuantity() - item.getQuantityInCart());

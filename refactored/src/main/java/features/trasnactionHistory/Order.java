@@ -1,34 +1,35 @@
 package features.trasnactionHistory;
 
-import features.shoppingCart.Cart;
+import java.util.ArrayList;
+import java.util.List;
+
+import features.productManagement.Product;
 import features.shoppingCart.CartProduct;
-import features.utilityClasses.Collection;
 
 public class Order {
     private static int orderCounter = 0;
-    private int orderID = 0;
-    private String orderUsername;
-    private float orderAmount;
-    private Collection<CartProduct> order;
+    private final int orderID;
+    private final String orderUsername;
+    private final float orderAmount; // what was charged, after any cart discount
+    private final List<OrderLine> lines;
 
-    public Collection<CartProduct> getOrder() {
-        return order;
-    }
-
-    public Order(Collection<CartProduct> cartContent, float totalPrice, String userName) {
+    public Order(List<CartProduct> cartContent, float totalPrice, String userName) {
         Order.orderCounter++;
         orderID = orderCounter;
         orderAmount = totalPrice;
         orderUsername = userName;
 
-        // Create a new collection and add copies of CartProducts
-        order = new Collection<CartProduct>();
-        for (CartProduct originalProduct : cartContent.getCollection()) {
-            CartProduct copiedProduct = new CartProduct(
-                    originalProduct.getAssosiatedProduct(),
-                    originalProduct.getQuantityInCart());
-            order.addCollectable(copiedProduct);
+        List<OrderLine> copiedLines = new ArrayList<>();
+        for (CartProduct item : cartContent) {
+            Product product = item.getAssosiatedProduct();
+            copiedLines.add(new OrderLine(product.getProductID(), product.getProductLabel(),
+                    item.getUnitPrice(), item.getQuantityInCart()));
         }
+        lines = List.copyOf(copiedLines);
+    }
+
+    public List<OrderLine> getLines() {
+        return lines;
     }
 
     @Override
@@ -39,8 +40,8 @@ public class Order {
         orderDetails.append("Order Amount: $").append(orderAmount).append("\n");
         orderDetails.append("Order Items:\n");
 
-        for (CartProduct product : order.getCollection()) {
-            orderDetails.append(product).append("\n");
+        for (OrderLine line : lines) {
+            orderDetails.append("  ").append(line).append("\n");
         }
 
         return orderDetails.toString();

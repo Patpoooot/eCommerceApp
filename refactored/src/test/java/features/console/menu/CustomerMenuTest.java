@@ -88,10 +88,21 @@ class CustomerMenuTest {
         buyOneCamera();
 
         // Rate the camera: yes, 3 stars, feedback.
-        menuWithInput("yes\n3\nGreat\n").showTransactionHistory();
+        menuWithInput("yes\n3\nGreat\n").showTransactionHistory(products);
 
         assertEquals(1, camera.getCustomerRatings().getCollection().size());
         assertEquals(3f, camera.getAverageOfStars(), 0.001f);
+    }
+
+    @Test
+    void historySkipsRatingForAProductNoLongerSold() {
+        buyOneCamera();
+        products.removeCollectable(camera);
+
+        // No input: the menu must not ask "Do you want to leave a rating".
+        menuWithInput("").showTransactionHistory(products);
+
+        assertTrue(camera.getCustomerRatings().getCollection().isEmpty());
     }
 
     @Test
@@ -99,7 +110,7 @@ class CustomerMenuTest {
         buyOneCamera();
 
         // 5 stars is invalid; no feedback line in the input.
-        menuWithInput("yes\n5\n").showTransactionHistory();
+        menuWithInput("yes\n5\n").showTransactionHistory(products);
 
         assertTrue(camera.getCustomerRatings().getCollection().isEmpty());
     }

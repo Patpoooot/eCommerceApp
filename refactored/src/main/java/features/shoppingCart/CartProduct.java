@@ -28,6 +28,10 @@ public class CartProduct {
         return unitPrice * quantityInCart;
     }
 
+    public float getUnitPrice() {
+        return unitPrice;
+    }
+
     public int getQuantityInCart() {
         return quantityInCart;
     }
