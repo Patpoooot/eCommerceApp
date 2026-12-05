@@ -237,7 +237,7 @@ public class CustomerMenu {
                 if (foundProduct == null)
                     System.out.println("No product(s) found");
                 else {
-                    foundProduct.productInfo();
+                    System.out.println(foundProduct);
                     showProductRatings(foundProduct);
                     addToCartInterface(foundProduct);
                 }

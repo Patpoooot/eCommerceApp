@@ -19,8 +19,7 @@ public class CartMenu {
         System.out.println("&|-----------------------------------|&");
 
         for (CartProduct item : cart.items()) {
-            // toString() prints the item itself and returns "".
-            item.toString();
+            System.out.println(item);
             System.out.println("-----------------------------");
         }
 

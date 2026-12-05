@@ -24,32 +24,25 @@ public class Rating {
         return numberOfStars;
     }
 
-    public void ratingMention() {
-        switch (numberOfStars) {
-            case 1:
-                System.out.println(numberOfStars + " star(s) (very insatisfied)");
-                break;
-            case 2:
-                System.out.println(numberOfStars + " star(s) (insatisfied)");
-                break;
-            case 3:
-                System.out.println(numberOfStars + " star(s) (satisfied)");
-                break;
-            case 4:
-                System.out.println(numberOfStars + " star(s) (very satisfied)");
-            default:
-                break;
-        }
+    public String ratingMention() {
+        String description = switch (numberOfStars) {
+            case 1 -> "very insatisfied";
+            case 2 -> "insatisfied";
+            case 3 -> "satisfied";
+            case 4 -> "very satisfied";
+            default -> throw new IllegalStateException("Invalid rating: " + numberOfStars);
+        };
+        return numberOfStars + " star(s) (" + description + ")";
     }
 
+    @Override
     public String toString() {
-        System.out.println("&_______________________________&");
-        System.out.println(associatedCustomer.getUserName());
-        ratingMention();
-        System.out.println("-----------------------");
-        System.out.println(userFeedback);
-        System.out.println("-----------------------");
-
-        return "";
+        return String.join(System.lineSeparator(),
+                "&_______________________________&",
+                associatedCustomer.getUserName(),
+                ratingMention(),
+                "-----------------------",
+                userFeedback,
+                "-----------------------");
     }
 }

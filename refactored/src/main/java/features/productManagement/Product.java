@@ -105,24 +105,32 @@ public abstract class Product {
 
     public abstract String categoryCode();
 
-    public void productInfo() {
-        System.out.println("Name : " + productLabel);
-        System.out.println("Item description : " + productDesc);
-        System.out.println("Quantity in stock : " + productQuantity);
-
-        if (productDiscountPercent != 0) {
-            System.out.println("Discount percentage : " + productDiscountPercent);
-            System.out.println("Original price: " + productPrice);
-            System.out.println("Price after reduction : " + (productPrice * (1 - productDiscountPercent / 100)));
-        } else {
-            System.out.println("Price : " + productPrice);
-        }
-
+    public String categoryName() {
+        return categoryCode();
     }
 
+    public String productInfo() {
+        String description = String.join(System.lineSeparator(),
+                "Category: " + categoryName(),
+                "Name : " + productLabel,
+                "Item description : " + productDesc,
+                "Quantity in stock : " + productQuantity);
+
+        if (productDiscountPercent == 0) {
+            return description + System.lineSeparator() + "Price : " + productPrice;
+        }
+
+        float reducedPrice = productPrice * (1 - productDiscountPercent / 100);
+        return String.join(System.lineSeparator(),
+                description,
+                "Discount percentage : " + productDiscountPercent,
+                "Original price: " + productPrice,
+                "Price after reduction : " + reducedPrice);
+    }
+
+    @Override
     public String toString() {
-        productInfo();
-        return "";
+        return productInfo();
     }
 
 }
