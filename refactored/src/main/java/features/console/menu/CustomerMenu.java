@@ -103,12 +103,11 @@ public class CustomerMenu {
 
             for (OrderLine line : order.getLines()) {
                 // The admin may have removed the product since the purchase.
-                int index = products.findProductById(line.getProductId());
-                if (index == -1) {
-                    System.out.println(line.getLabel() + " is no longer sold, so it cannot be rated.");
-                } else {
-                    askForRating(products.getCollection().get(index));
-                }
+                products.findFirst(product -> product.getProductID() == line.getProductId())
+                        .ifPresentOrElse(
+                                this::askForRating,
+                                () -> System.out.println(
+                                        line.getLabel() + " is no longer sold, so it cannot be rated."));
             }
         }
     }

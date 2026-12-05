@@ -115,12 +115,12 @@ public class ProductManagementMenu {
     private Product readKnownProduct(Collection<Product> products) {
         int productId = sc.nextInt();
         sc.nextLine();
-        int index = products.findProductById(productId);
-        if (index == -1) {
+        Product product = products.findFirst(candidate -> candidate.getProductID() == productId)
+                .orElse(null);
+        if (product == null) {
             System.out.println("No product with this ID. Nothing was changed.");
-            return null;
         }
-        return products.getCollection().get(index);
+        return product;
     }
 
     private void promptForNewProduct(Collection<Product> products) {

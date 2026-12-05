@@ -1,9 +1,8 @@
 package features.utilityClasses;
 
 import java.util.ArrayList;
-
-import features.productManagement.Product;
-import features.userAuth.User;
+import java.util.Optional;
+import java.util.function.Predicate;
 
 public class Collection<T> {
     private ArrayList<T> items = new ArrayList<>();
@@ -20,23 +19,7 @@ public class Collection<T> {
         items.remove(item);
     }
 
-    public int findUserById(int ID) { // -1 when no user has this ID; callers must check it
-        int i = 0;
-        for (T user : items) {
-            if (((User) user).getUserID() == ID)
-                return i;
-            i++;
-        }
-        return -1;
-    }
-
-    public int findProductById(int ID) { // -1 when no product has this ID; callers must check it
-        int i = 0;
-        for (T product : items) {
-            if (((Product) product).getProductID() == ID)
-                return i;
-            i++;
-        }
-        return -1;
+    public Optional<T> findFirst(Predicate<? super T> matches) {
+        return items.stream().filter(matches).findFirst();
     }
 }

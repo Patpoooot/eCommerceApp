@@ -43,12 +43,13 @@ public class UserModerationMenu {
 
     private void banSelectedUser(Collection<User> users) {
         System.out.println("Enter the ID of the user to ban:");
-        int index = users.findUserById(sc.nextInt());
-        if (index == -1) {
+        int userId = sc.nextInt();
+        User user = users.findFirst(candidate -> candidate.getUserID() == userId)
+                .orElse(null);
+        if (user == null) {
             System.out.println("No user with this ID. Nothing was changed.");
             return;
         }
-        User user = users.getCollection().get(index);
         users.removeCollectable(user);
         System.out.println(user.getUserName() + " (ID " + user.getUserID() + ") was banned.");
     }
