@@ -60,7 +60,7 @@ This log compares the original console application in [originale](../originale) 
 
 **Verification.** [ProductCategoryDefinitionTest.java](../refactored/src/test/java/features/console/product/ProductCategoryDefinitionTest.java) checks the fields created for computers and cameras. [ProductCategoryRegistryTest.java](../refactored/src/test/java/features/console/product/ProductCategoryRegistryTest.java) checks lookup, ordering, duplicate registration, reserved options and immutability of the list. [FilteredProductsTest.java](../refactored/src/test/java/features/search/FilteredProductsTest.java) checks category matching and inclusive price and rating bounds.
 
-**Lab change request.** The registry test supplies a test-only `PHONE` category and verifies that it can be registered and filtered. A production category would add its product and category definition and register the definition in `App`. The shared category filter and the existing creation and filtering menus can use that registration. This follows Lab 5's shipping-extension exercise and the design lecture's focus on the files affected by a new requirement.
+**Adding a category.** The registry test registers a test-only `PHONE` category and filters by it. A real category needs its product class and category definition, registered once in `App`. The creation and filter menus then offer it without changes.
 
 ## Checkout stock validation
 
@@ -160,7 +160,7 @@ The inventory fix was already in place when this step began. Checkout checked al
 
 ## Complexity metrics
 
-**Measured** with the definitions from Lecture 5 (slides 17–18): cyclomatic complexity CC = decision points + 1, counting `if`, `for`, `while`, `case`, `catch`, `&&`, `||` and `?:`; WMC = the sum of CC over a class's methods. The same script counted `src/main/java` in both modules. Three methods were checked by hand: the original `FilteredProducts.filteredProducts` (14), `CustomerMenu.showShoppingPage` (12 before the extraction below) and the `ProductCategoryRegistry` constructor (9).
+**Measured** with these definitions: cyclomatic complexity CC = decision points + 1, counting `if`, `for`, `while`, `case`, `catch`, `&&`, `||` and `?:`; WMC = the sum of CC over a class's methods. The same script counted `src/main/java` in both modules. Three methods were checked by hand: the original `FilteredProducts.filteredProducts` (14), `CustomerMenu.showShoppingPage` (12 before the extraction below) and the `ProductCategoryRegistry` constructor (9).
 
 | Measure | `originale` | `refactored` |
 | --- | ---: | ---: |
