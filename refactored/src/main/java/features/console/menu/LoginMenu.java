@@ -35,7 +35,7 @@ public class LoginMenu {
                     System.out.println("Returning to the login menu.");
                     continue;
                 }
-                openSession(users.getCollection().get(userIndex), userIndex);
+                openSession(users.getCollection().get(userIndex));
             } catch (InputMismatchException e) {
                 System.out.println("Please type a number. Returning to the login menu.");
                 skipRestOfLine();
@@ -46,9 +46,9 @@ public class LoginMenu {
         }
     }
 
-    private void openSession(User user, int userIndex) {
+    private void openSession(User user) {
         if (user.getUserAccessLevel() == 1) {
-            ((Admin) user).adminNavigation(userIndex, users, products, categories, input);
+            new AdminMenu((Admin) user, input, categories).showNavigation(users, products);
         } else {
             Customer customer = (Customer) user;
             new CustomerMenu(customer, customer.getCart(), input).showNavigation(users, products, categories);

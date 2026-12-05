@@ -50,4 +50,28 @@ class ProductManagementMenuTest {
 
         assertTrue(products.getCollection().isEmpty());
     }
+
+    // 4 = modify, the camera's ID, 1 = change price, then the new price.
+    @Test
+    void modifyingPriceReadsTheMenuInput() {
+        menuWithInput("4\n" + camera.getProductID() + "\n1\n250\n").adminDashBoardProductManagement(products);
+
+        assertEquals(250f, camera.getProductPrice(), 0.001f);
+    }
+
+    // 5 = change label; a label with spaces must be read as one line.
+    @Test
+    void modifyingLabelReadsTheWholeLine() {
+        menuWithInput("4\n" + camera.getProductID() + "\n5\nCanon EOS R\n").adminDashBoardProductManagement(products);
+
+        assertEquals("Canon EOS R", camera.getProductLabel());
+    }
+
+    // 9 is not an edit option, so the menu asks again; 2 = change quantity.
+    @Test
+    void invalidEditChoiceAsksAgain() {
+        menuWithInput("4\n" + camera.getProductID() + "\n9\n2\n3\n").adminDashBoardProductManagement(products);
+
+        assertEquals(3, camera.getProductQuantity());
+    }
 }

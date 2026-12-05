@@ -84,7 +84,7 @@ class AdminMenuTest {
             System.setOut(capturedOut);
             AdminMenu menu = new AdminMenu(admin, input, categories);
 
-            assertTrue(menu.adminNavigation(0, users, products), "The admin should log out");
+            menu.showNavigation(users, products);
         } finally {
             System.setOut(originalOut);
         }

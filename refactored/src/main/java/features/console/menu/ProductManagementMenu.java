@@ -66,7 +66,48 @@ public class ProductManagementMenu {
         System.out.println("Enter product ID to modify");
         Product product = readKnownProduct(products);
         if (product != null) {
-            product.modifyCollectable();
+            editProduct(product);
+        }
+    }
+
+    private void editProduct(Product product) {
+        while (true) {
+            System.out.println("Choose what to modify:");
+            System.out.println("1) Change price");
+            System.out.println("2) Change quantity");
+            System.out.println("3) Change description");
+            System.out.println("4) Change discount percentage");
+            System.out.println("5) Change label");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            switch (choice) {
+                case 1:
+                    System.out.println("Enter new price:");
+                    product.setProductPrice(sc.nextFloat());
+                    sc.nextLine();
+                    return;
+                case 2:
+                    System.out.println("Enter new quantity:");
+                    product.setProductQuantity(sc.nextInt());
+                    sc.nextLine();
+                    return;
+                case 3:
+                    System.out.println("Enter new description:");
+                    product.setProductDesc(sc.nextLine());
+                    return;
+                case 4:
+                    System.out.println("Enter new percentage:");
+                    product.setProductDiscountPercent(sc.nextFloat());
+                    sc.nextLine();
+                    return;
+                case 5:
+                    System.out.println("Enter new label:");
+                    product.setProductLabel(sc.nextLine());
+                    return;
+                default:
+                    System.out.println("Invalid choice. Please choose again.");
+                    break;
+            }
         }
     }
 

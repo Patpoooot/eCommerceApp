@@ -1,13 +1,9 @@
 package features.productManagement;
 
-import java.util.Scanner;
-
 import features.userRating.Rating;
 import features.utilityClasses.Collection;
-import interfaces.Collectable;
 
-public abstract class Product implements Collectable {
-    private Scanner scanner = new Scanner(System.in);
+public abstract class Product {
     private static int productCounter = 0;
     private int productID;
     protected String productLabel;
@@ -124,57 +120,6 @@ public abstract class Product implements Collectable {
             System.out.println("Price : " + productPrice);
         }
 
-    }
-
-    public void modifyCollectable() {
-        boolean isValidChoice = false;
-
-        while (!isValidChoice) {
-            System.out.println("Choose what to modify:");
-            System.out.println("1) Change price");
-            System.out.println("2) Change quantity");
-            System.out.println("3) Change description");
-            System.out.println("4) Change discount percentage");
-            System.out.println("5) Change label");
-            int choice = scanner.nextInt();
-            scanner.nextLine(); // Consume the newline character
-
-            switch (choice) {
-                case 1:
-                    System.out.println("Enter new price:");
-                    float newPrice = scanner.nextFloat();
-                    setProductPrice(newPrice);
-                    isValidChoice = true;
-                    break;
-                case 2:
-                    System.out.println("Enter new quantity:");
-                    int newQuantity = scanner.nextInt();
-                    setProductQuantity(newQuantity);
-                    isValidChoice = true;
-                    break;
-                case 3:
-                    System.out.println("Enter new description:");
-                    String newDesc = scanner.nextLine();
-                    setProductDesc(newDesc);
-                    isValidChoice = true;
-                    break;
-                case 4:
-                    System.out.println("Enter new percentage:");
-                    float newPercentage = scanner.nextFloat();
-                    setProductDiscountPercent(newPercentage);
-                    isValidChoice = true;
-                    break;
-                case 5:
-                    System.out.println("Enter new label:");
-                    String newLabel = scanner.nextLine();
-                    setProductLabel(newLabel);
-                    isValidChoice = true;
-                    break;
-                default:
-                    System.out.println("Invalid choice. Please choose again.");
-                    break;
-            }
-        }
     }
 
     public String toString() {

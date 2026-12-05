@@ -21,8 +21,7 @@ public class AdminMenu {
         this.productMenu = new ProductManagementMenu(admin, sc, categories);
     }
 
-    public boolean adminNavigation(int userIndex, Collection<User> users,
-            Collection<Product> products) {
+    public void showNavigation(Collection<User> users, Collection<Product> products) {
         while (adminLoggedInWelcome() != 2) {
             switch (adminDashBoardWelcome()) {
                 case 1:
@@ -35,7 +34,6 @@ public class AdminMenu {
                     break;
             }
         }
-        return true;
     }
 
     private int adminLoggedInWelcome() {

@@ -7,6 +7,7 @@ import features.console.product.CameraCategoryDefinition;
 import features.console.product.ComputerCategoryDefinition;
 import features.console.product.ProductCategoryRegistry;
 import features.productManagement.Product;
+import features.userAuth.Admin;
 import features.userAuth.Customer;
 import features.userAuth.User;
 import features.utilityClasses.Collection;
@@ -55,6 +56,16 @@ class LoginMenuTest {
         menuWithInput("abc\n2\namina\nsecret\n3\n2\nnewpass\n4\n").run();
 
         assertEquals("newpass", amina.getUserPassword());
+    }
+
+    @Test
+    void adminLoginOpensTheAdminMenu() {
+        users.addCollectable(new Admin("omar", "secret", 1, "Computers"));
+
+        // Log in as omar, open dashboard, moderation, ban amina, then log out.
+        menuWithInput("2\nomar\nsecret\n1\n1\n2\n" + amina.getUserID() + "\n2\n").run();
+
+        assertFalse(users.getCollection().contains(amina));
     }
 
     @Test
