@@ -78,7 +78,6 @@ class AdminMenuTest {
         ByteArrayOutputStream output = new ByteArrayOutputStream();
         PrintStream originalOut = System.out;
 
-        // Capture the screens and restore the console for the other tests.
         try (Scanner input = new Scanner(answers);
                 PrintStream capturedOut = new PrintStream(output, true, StandardCharsets.UTF_8)) {
             System.setOut(capturedOut);

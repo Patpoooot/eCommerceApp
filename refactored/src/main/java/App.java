@@ -18,7 +18,6 @@ public class App {
         Scanner input = new Scanner(System.in);
         Collection<User> usersDataBase = new Collection<User>();
         Collection<Product> productsDataBase = new Collection<Product>();
-        //adding dummy products
         productsDataBase
                 .addCollectable(new Computer("asus-124", "dummu description", 25, 10, 1500, "i5", "gtx1050", "16gb"));
         productsDataBase

@@ -24,7 +24,7 @@ public class ProductCategoryRegistry {
             }
 
             int option = definition.filterOption();
-            // Preserve the existing price and rating filter numbers.
+
             if (option <= 0 || option == 3 || option == 4) {
                 throw new IllegalArgumentException("Invalid category filter option: " + option);
             }

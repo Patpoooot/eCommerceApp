@@ -7,7 +7,7 @@ public abstract class Product {
     private static int productCounter = 0;
     private int productID;
     protected String productLabel;
-    protected String productDesc; // a brief description of the product
+    protected String productDesc;
 
     protected float productDiscountPercent;
     protected int productQuantity;
@@ -41,7 +41,6 @@ public abstract class Product {
 
     }
 
-    // getters and setters
     public String getProductLabel() {
         return productLabel;
     }
@@ -102,12 +101,11 @@ public abstract class Product {
         productPrice = price;
     }
 
-    // Methods
     public abstract String productCategory();
 
     public abstract String categoryCode();
 
-    public void productInfo() { // Polymorph method to redefine in subclasses
+    public void productInfo() {
         System.out.println("Name : " + productLabel);
         System.out.println("Item description : " + productDesc);
         System.out.println("Quantity in stock : " + productQuantity);

@@ -34,7 +34,7 @@ public class Collection<T> {
                 return i;
             i++;
         }
-        return -1;//not found
+        return -1;
     }
 
     public int findProductById(int ID) { // -1 when no product has this ID; callers must check it
@@ -44,7 +44,6 @@ public class Collection<T> {
                 return i;
             i++;
         }
-        return -1;//not found
+        return -1;
     }
-    // Other methods...
 }

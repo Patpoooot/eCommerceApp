@@ -27,7 +27,7 @@ public class LoginMenu {
     }
 
     public void run() {
-        while (input.hasNextLine()) {
+        while (true) {
             try {
                 int userIndex = Auth.authMenu(users, input);
                 // Auth has already said why: unknown username, wrong password or taken username.
@@ -40,7 +40,7 @@ public class LoginMenu {
                 System.out.println("Please type a number. Returning to the login menu.");
                 skipRestOfLine();
             } catch (NoSuchElementException e) {
-                // The input ended in the middle of a dialog.
+                // The input ended, at the login menu or in the middle of a dialog.
                 return;
             }
         }

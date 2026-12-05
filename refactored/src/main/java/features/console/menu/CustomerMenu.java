@@ -164,7 +164,6 @@ public class CustomerMenu {
 
             switch (choice) {
                 case 1:
-                    // Reuse the same scanner for the cart menu.
                     CartMenu cartMenu = new CartMenu(customerCart, sc);
                     int cartChoice = -1;
                     while (cartChoice != 0) {
@@ -197,7 +196,7 @@ public class CustomerMenu {
             System.out.println("1) Change username");
             System.out.println("2) Change password");
             int choice = sc.nextInt();
-            sc.nextLine(); // Consume the newline character
+            sc.nextLine();
 
             switch (choice) {
                 case 1:
@@ -308,7 +307,7 @@ public class CustomerMenu {
 
         switch (choice) {
             case 1:
-                // Preserve the existing dialog: the number is asked but not used.
+                // Kept on purpose: the number is asked but not used.
                 System.out.println("Enter the number of the product you want to add to your cart:");
                 sc.nextInt();
                 sc.nextLine();

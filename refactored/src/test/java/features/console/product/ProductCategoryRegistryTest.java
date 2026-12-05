@@ -91,7 +91,7 @@ class ProductCategoryRegistryTest {
         assertTrue(FilteredProducts.byCategory(products, "PC").getCollection().isEmpty());
     }
 
-    // Hand-written stub: returns fixed data and never reads the scanner.
+    // Returns fixed data and never reads the scanner.
     private static class StubDefinition implements ProductCategoryDefinition {
         private final String code;
         private final int filterOption;

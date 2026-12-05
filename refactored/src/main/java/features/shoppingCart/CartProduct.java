@@ -9,9 +9,7 @@ public class CartProduct {
     // Captured when the item enters the cart: later catalogue price changes don't apply.
     private final float unitPrice;
 
-    //Constructor
     public CartProduct(Product associatedProduct, int quantityInCart) {
-        // Keep zero allowed, as expected by the existing constructor test.
         if (quantityInCart < 0) {
             throw new IllegalArgumentException(
                     "Quantity in cart cannot be negative.");
@@ -23,7 +21,6 @@ public class CartProduct {
                 * (1 - associatedProduct.getProductDiscountPercent() / 100);
     }
 
-    //getters
     public float getTotalPrice() {
         return unitPrice * quantityInCart;
     }
@@ -40,9 +37,7 @@ public class CartProduct {
         return associatedProduct;
     }
 
-    //Cart management methods (will be used in the Cart menu)
     public void incrementQuantityInCart(int quantity) {
-        // Validate before changing anything.
         if (quantity <= 0) {
             throw new IllegalArgumentException(
                     "Quantity to add must be greater than zero.");
@@ -52,7 +47,6 @@ public class CartProduct {
     }
 
     public void decrementQuantityInCart(int quantity, Collection<CartProduct> cartProducts) {
-        // Reject invalid removals before changing quantity or price.
         if (quantity <= 0) {
             throw new IllegalArgumentException(
                     "Quantity to remove must be greater than zero.");
@@ -64,7 +58,6 @@ public class CartProduct {
         }
 
         quantityInCart -= quantity;
-        //Handle scenario where quantity = 0
         if (quantityInCart == 0) {
             removeCartProduct(cartProducts);
         }

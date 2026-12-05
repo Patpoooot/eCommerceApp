@@ -19,7 +19,7 @@ public class CartMenu {
         System.out.println("&|-----------------------------------|&");
 
         for (CartProduct item : cart.items()) {
-            // Preserve the existing item display during this extraction.
+            // toString() prints the item itself and returns "".
             item.toString();
             System.out.println("-----------------------------");
         }
@@ -52,7 +52,6 @@ public class CartMenu {
                     System.out.println("Invalid choice. Please try again.");
             }
         } catch (IllegalArgumentException e) {
-            // Display business validation failures without leaving the menu.
             System.out.println(e.getMessage());
         }
 
@@ -64,7 +63,6 @@ public class CartMenu {
         int number = sc.nextInt();
         sc.nextLine();
 
-        // Convert the displayed number into the actual product ID.
         return cart.productIdAt(number - 1);
     }
 

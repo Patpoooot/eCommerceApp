@@ -1,5 +1,8 @@
 package features.console.menu;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Scanner;
 
@@ -66,6 +69,21 @@ class LoginMenuTest {
         menuWithInput("2\nomar\nsecret\n1\n1\n2\n" + amina.getUserID() + "\n2\n").run();
 
         assertFalse(users.getCollection().contains(amina));
+    }
+
+    // On a keyboard, a menu that waits for input before printing looks frozen.
+    @Test
+    void loginPromptIsShownBeforeAnyInputIsRead() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+        System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
+        try {
+            menuWithInput("").run();
+        } finally {
+            System.setOut(originalOut);
+        }
+
+        assertTrue(output.toString(StandardCharsets.UTF_8).contains("Make a new account"));
     }
 
     @Test

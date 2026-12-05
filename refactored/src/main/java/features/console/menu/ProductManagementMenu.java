@@ -37,7 +37,7 @@ public class ProductManagementMenu {
                     removeSelectedProduct(products);
                     return;
                 case 3:
-                    // Unknown categories repeat this dashboard, as before.
+                    // An unknown category shows this dashboard again.
                     if (promptForNewProduct(products)) {
                         return;
                     }

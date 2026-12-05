@@ -7,8 +7,7 @@ public abstract class User {
     private int userID;
     private String userName;
     private String userPassword;
-    private int userAccessLevel; // 0 if customer , 1 if admin (used to check if an instance is a customer or an
-                                 // admin to allow OR deny certain permission :D )
+    private int userAccessLevel; // 0 = customer, 1 = admin
 
     User(String userName, String userPassword, int userAccessLevel) {
         this.userAccessLevel = userAccessLevel;
@@ -18,7 +17,6 @@ public abstract class User {
         this.userName = userName;
     }
 
-    // getters
     public int getUserID() {
         return userID;
     }
@@ -35,7 +33,6 @@ public abstract class User {
         return userAccessLevel;
     }
 
-    // setters
 
     public void setUserName(String userName) {
         this.userName = userName;

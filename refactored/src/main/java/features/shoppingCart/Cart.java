@@ -43,7 +43,7 @@ public class Cart {
         return cartItems.getCollection().size();
     }
 
-    // The menu can read entries without modifying the list structure.
+    // A copy: callers cannot add or remove cart entries.
     public List<CartProduct> items() {
         return List.copyOf(cartItems.getCollection());
     }
@@ -85,25 +85,22 @@ public class Cart {
         }
     }
 
-    // Helper method to find a product in the cart
     private CartProduct findProductInCart(Product product) {
         for (CartProduct cartProduct : cartItems.getCollection()) {
             if (cartProduct.getAssociatedProduct().equals(product)) {
                 return cartProduct;
             }
         }
-        return null; // Product not found in the cart
+        return null;
     }
 
     public void increaseQuantity(int productId, int quantity) {
         CartProduct item = findByProductId(productId);
-        // Reuse quantity and stock validation.
         addToCart(item.getAssociatedProduct(), quantity);
     }
 
     public void decreaseQuantity(int productId, int quantity) {
         CartProduct item = findByProductId(productId);
-        // CartProduct validates before changing its state.
         item.decrementQuantityInCart(quantity, cartItems);
     }
 

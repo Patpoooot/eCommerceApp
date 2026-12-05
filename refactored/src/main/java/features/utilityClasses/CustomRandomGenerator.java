@@ -20,7 +20,7 @@ public class CustomRandomGenerator {
         }
 
         Random random = new Random();
-        float randomValue = random.nextFloat(); // Generates a random value between 0 (inclusive) and 1 (exclusive)
+        float randomValue = random.nextFloat();
 
         for (int i = 0; i < cumulativeProbabilities.length; i++) {
             if (randomValue < cumulativeProbabilities[i]) {
@@ -28,7 +28,7 @@ public class CustomRandomGenerator {
             }
         }
 
-        // This point should not be reached, but if it does, return the last number
+        // Reached only when the probabilities add up to less than 1.
         return numbers[numbers.length - 1];
     }
 }

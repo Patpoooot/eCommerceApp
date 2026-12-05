@@ -1,7 +1,6 @@
 package features.productManagement;
 
 public class Computer extends Product {
-    // some parts for the computer
     private String computerCPU;
     private String computerGPU;
     private String computerRAM;

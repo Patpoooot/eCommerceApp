@@ -10,7 +10,7 @@ public class Auth {
         int i = 0;
         while (i < users.getCollection().size()) {
             if (users.getCollection().get(i).getUserName().equals(username)) {
-                break; // Exit loop if username is found
+                break;
             }
             i++;
         }
@@ -25,16 +25,15 @@ public class Auth {
             return index;
         }
         return i;
-    } // returns index of the user we are trying to log in to
+    }
 
-    // Checks if a given username is unique in the list of users
     private static boolean isUsernameUnique(Collection<User> users, String username) {
         for (User user : users.getCollection()) {
             if (user.getUserName().equals(username)) {
-                return false; // Username already exists
+                return false;
             }
         }
-        return true; // Username is unique
+        return true;
     }
 
     public static boolean changeUsername(Collection<User> users, User user, String newUsername) {
@@ -45,7 +44,6 @@ public class Auth {
         return true;
     }
 
-    // Common method for creating a new user (admin or customer)
     private static int createUser(Collection<User> users, String userType, Scanner sc) {
         System.out.println("Enter username: ");
         String userName = sc.nextLine();
@@ -68,11 +66,10 @@ public class Auth {
             return users.getCollection().size() - 1;
         } else {
             System.out.println("Username already exists. Please choose a different username.");
-            return -1; // Indicate failure
+            return -1;
         }
     }
 
-    // Main method for user authentication menu
     // Never close this scanner: it would close the keyboard for the whole app.
     public static int authMenu(Collection<User> users, Scanner sc) {
         boolean isValidChoice = false;
@@ -82,7 +79,7 @@ public class Auth {
             System.out.println(
                     "Type '1' if you wish to Make a new account\nType '2' if you wish to LogIn to an existing account ");
             choice = sc.nextInt();
-            sc.nextLine(); // Consume the newline character
+            sc.nextLine();
 
             switch (choice) {
                 case 1:
