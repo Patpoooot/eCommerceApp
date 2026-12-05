@@ -27,6 +27,18 @@ class UserModerationMenuTest {
         users.addCollectable(amina);
     }
 
+    // 1 = list all users, 3 = go back.
+    @Test
+    void listingUsersDisplaysAccountDetailsWithoutPasswords() {
+        String listing = outputOf("1\n3\n");
+
+        assertTrue(listing.contains("Customers (1)"), listing);
+        assertTrue(listing.contains("ID " + amina.getUserID()), listing);
+        assertTrue(listing.contains("amina"), listing);
+        assertFalse(listing.contains("Password"), listing);
+        assertFalse(listing.contains(amina.getUserPassword()), listing);
+    }
+
     @Test
     void banningUnknownUserKeepsEveryAccount() {
         // 2 = ban a user, then an ID nobody has, 3 = go back.

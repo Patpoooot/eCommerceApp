@@ -192,6 +192,17 @@ The inventory fix was already in place when this step began. Checkout checked al
 
 **Change made during measurement.** `CustomerMenu.showShoppingPage` was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
 
+## Admin listings and console output
+
+**Changed** `User.java`, `Product.java`, `CartProduct.java`, `Rating.java` and `UserModerationMenu.java`.
+
+| Before | Principle or defect | After |
+| --- | --- | --- |
+| The admin user listing printed each account's password through `User.toString()`. | **Information hiding** | The listing shows each account's ID and name, in a Customers box and an Admins box. Passwords are never displayed. |
+| `toString()` in `User`, `Product`, `CartProduct` and `Rating` printed directly to the console and returned an empty string. Some callers relied on the printing side effect. | **POLA** and **SRP** | The methods return short text and print nothing. The screens build their output from `Product.details()`, the getters and `ConsoleBox`. |
+
+**Verification.** [UserModerationMenuTest.java](../refactored/src/test/java/features/console/menu/UserModerationMenuTest.java) opens the admin user listing and checks that it shows each account's ID and name while excluding the password label and the stored password.
+
 ## Remaining project smells and defects
 
 | Area and files | What remains in the current code | Principle or defect and possible correction |
@@ -206,6 +217,6 @@ The inventory fix was already in place when this step began. Checkout checked al
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 163 | 163 | 0 | 0 | 0 |
+| `refactored` | 164 | 164 | 0 | 0 | 0 |
 
-The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the display changes and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
+The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after merging the admin listing changes and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
