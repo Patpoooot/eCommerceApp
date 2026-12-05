@@ -97,17 +97,17 @@ public class LoginMenu {
         String username = input.nextLine();
         System.out.println("Enter password: ");
         Auth.LoginResult result = Auth.findUser(users, username, passwords.read());
-        return switch (result.status()) {
-            case SUCCESS -> Optional.of(result.user());
-            case UNKNOWN_USERNAME -> {
+        switch (result.status()) {
+            case SUCCESS:
+                return Optional.of(result.user());
+            case UNKNOWN_USERNAME:
                 System.out.println("Account with such username doesn't exist");
-                yield Optional.empty();
-            }
-            case INCORRECT_PASSWORD -> {
+                break;
+            case INCORRECT_PASSWORD:
                 System.out.println("Incorrect password");
-                yield Optional.empty();
-            }
-        };
+                break;
+        }
+        return Optional.empty();
     }
 
     private int readChoice() {

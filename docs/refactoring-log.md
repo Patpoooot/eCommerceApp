@@ -43,9 +43,12 @@
 | Removing a product or banning a user printed nothing, and the user list printed every user's password through `User.toString()`. | **POLA** and information hiding | Removal and bans name what was removed, for example "nikon-911 (ID 5) was removed." Users are listed in two boxes, customers and admins, by ID and name only. `User.toString()` returns the name; the unused `Collection.listCollection()` is gone. |
 | Moderation and product management closed after one action and sent the admin back to Welcome, so two actions meant navigating in again. | **POLA** and consistency with the customer menus | Each section stays open until its Go back option, and its menu is shown again after every action. |
 | Passwords appeared on screen as they were typed at registration, login and password change. | Security and **DIP** | The menus read passwords through the `PasswordInput` interface. `App` passes [HiddenPasswordInput.java](../refactored/src/main/java/features/console/HiddenPasswordInput.java), which uses `Console.readPassword()`, when a real terminal is attached; with piped input and in tests, passwords are read from the scanner like other lines. |
+| `Auth` printed the login and registration prompts and returned a list index, with -1 for every kind of failure. | **SRP** | The prompts moved to `LoginMenu`. `Auth` keeps the account rules and prints nothing: `findUser(...)` returns the user or the reason, unknown username or incorrect password, and `createUser(...)` and `changeUsername(...)` refuse a taken name. |
+| `CustomerMenu` held the shopping page, search, filters, add to cart, ratings, order history, cart and account settings (WMC 69). | **SRP**, extract class | [ShoppingMenu.java](../refactored/src/main/java/features/console/menu/ShoppingMenu.java) holds the shopping page, search, filters and add to cart, and [RatingMenu.java](../refactored/src/main/java/features/console/menu/RatingMenu.java) the rating prompts and the ratings view. `CustomerMenu` keeps navigation, the cart, the order history and account settings. The three share the one scanner. |
+| `Collection<T>` cast its items to `User` or `Product` in `findUserById(...)` and `findProductById(...)`, and returned -1 when nothing matched. | Information hiding and cohesion | One generic `findFirst(...)` takes the condition from the caller and returns an `Optional`. The casts are gone. |
 | Banning a user, or removing or modifying a product, with an unknown ID called `get(-1)` and crashed. | Correctness, validate before acting | `UserModerationMenu` and `ProductManagementMenu` look the ID up first. An unknown ID prints "Nothing was changed." and leaves the lists as they were. |
 
-**Verification.** [CartMenuTest.java](../refactored/src/test/java/features/console/menu/CartMenuTest.java) checks invalid removal, unknown cart item numbers and a zero total after removing the last item. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks remaining stock, exact limits, cancellation, account settings, navigation and rating from the order history. [AdminMenuTest.java](../refactored/src/test/java/features/console/menu/AdminMenuTest.java) checks the return to Welcome and the repeated product-management options after an unknown category. [UserModerationMenuTest.java](../refactored/src/test/java/features/console/menu/UserModerationMenuTest.java) checks bans and that the user list shows IDs and names but no password. [ProductManagementMenuTest.java](../refactored/src/test/java/features/console/menu/ProductManagementMenuTest.java) checks unknown IDs, removal and editing a price, a label with spaces and an invalid edit choice. [LoginMenuTest.java](../refactored/src/test/java/features/console/menu/LoginMenuTest.java) and [AuthTest.java](../refactored/src/test/java/features/userAuth/AuthTest.java) check failed logins, letters instead of numbers, the end of input, registration, the admin session and logout.
+**Verification.** [CartMenuTest.java](../refactored/src/test/java/features/console/menu/CartMenuTest.java) checks invalid removal, unknown cart item numbers and a zero total after removing the last item. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks remaining stock, exact limits, cancellation, account settings, navigation and rating from the order history. [AdminMenuTest.java](../refactored/src/test/java/features/console/menu/AdminMenuTest.java) checks the return to Welcome and the repeated product-management options after an unknown category. [UserModerationMenuTest.java](../refactored/src/test/java/features/console/menu/UserModerationMenuTest.java) checks bans and that the user list shows IDs and names but no password. [ProductManagementMenuTest.java](../refactored/src/test/java/features/console/menu/ProductManagementMenuTest.java) checks unknown IDs, removal and editing a price, a label with spaces and an invalid edit choice. [LoginMenuTest.java](../refactored/src/test/java/features/console/menu/LoginMenuTest.java) and [AuthTest.java](../refactored/src/test/java/features/userAuth/AuthTest.java) check failed logins, letters instead of numbers, the end of input, registration, a taken username refused before the password prompt, the admin session and logout. `AuthTest` also checks that a lookup tells an unknown username from a wrong password.
 
 ## Product creation, search and filtering
 
@@ -123,40 +126,38 @@
 
 | Measure | `originale` | `refactored` |
 | --- | ---: | ---: |
-| Classes | 20 | 40 |
-| Methods | 111 | 195 |
-| Total WMC | 278 | 400 |
-| Average CC per method | 2.50 | 2.05 |
+| Classes | 20 | 42 |
+| Methods | 111 | 200 |
+| Total WMC | 278 | 399 |
+| Average CC per method | 2.50 | 2.00 |
 | Highest CC | 16 (`Customer.customerShoppingPage`) | 9 (`ProductCategoryRegistry` constructor) |
 | Methods above the warning level (CC > 10) | 2 | 0 |
 
 | Class before | WMC (methods) | Classes after | WMC (methods) |
 | --- | ---: | --- | ---: |
-| `Customer` | 72 (14) | `Customer`, `CustomerMenu`, `CartMenu` | 7 (5), 69 (17), 15 (7) |
+| `Customer` | 72 (14) | `Customer`, `CustomerMenu`, `ShoppingMenu`, `RatingMenu`, `CartMenu` | 7 (5), 31 (9), 27 (7), 13 (4), 15 (7) |
 | `Admin` | 31 (6) | `Admin`, `AdminMenu`, `UserModerationMenu`, `ProductManagementMenu` | 1 (1), 13 (4), 13 (5), 24 (8) |
 | `Product` | 26 (18), highest CC 7 | `Product` | 24 (19), highest CC 3 |
 | `FilteredProducts` | 14 (1) | `FilteredProducts` | 11 (3) |
 | `PaymentCheckout` | 7 (2) | `PaymentCheckout`, `CheckoutService` | 5 (1), 7 (2) |
-| `App` | 5 (1) | `App`, `LoginMenu` | 2 (1), 10 (4) |
+| `App` | 5 (1) | `App`, `LoginMenu`, `Auth` | 2 (1), 25 (8), 9 (4) |
 
-**Reading.** Total WMC grows because the refactored code adds checks (stock, quantities, unknown IDs, empty input) and new classes (discount strategies, menus, `OrderLine`, `ConsoleBox`, `ProductView`, the password readers). The complexity of each method falls, and no method passes the warning level. The domain classes are now small: `Customer` went from 72 to 7 and `Admin` from 31 to 1, because the console flow moved into the menus. `CustomerMenu` is now the largest class and is listed under remaining work.
+**Reading.** Total WMC grows because the refactored code adds checks (stock, quantities, unknown IDs, empty input) and new classes (discount strategies, menus, `OrderLine`, `ConsoleBox`, `ProductView`, the password readers). The complexity of each method falls, and no method passes the warning level. The domain classes are now small: `Customer` went from 72 to 7 and `Admin` from 31 to 1, because the console flow moved into the menus. The largest class is now `CustomerMenu`, at WMC 31.
 
-**Change made during measurement.** `CustomerMenu.showShoppingPage` was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
+**Change made during measurement.** `showShoppingPage`, now in `ShoppingMenu`, was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
 
 ## Remaining project smells and defects
 
 | Area and files | What remains in the current code | Principle or defect and possible correction |
 | --- | --- | --- |
-| Console code in `Auth` | `Auth` in the account package still prints the login and registration prompts. Letters typed inside a customer or admin menu send the user back to the login menu. | **SRP**. Move the prompts into `LoginMenu` and keep the account rules in `Auth`. |
-| Size of `CustomerMenu` | WMC 69 over 17 methods: shopping page, cart, ratings, order history and account settings. | **SRP**, extract class. Move the shopping page and the ratings prompts into their own menu. |
 | Roles in `LoginMenu` | Session dispatch assumes admin or customer. | Extensibility. Give role dispatch an explicit mapping when another role is required. |
-| Lookups in `Collection<T>` | The collection exposes its mutable list and contains casts specific to users and products. Missing IDs are now handled by the menus. | Information hiding and cohesion. Put typed lookups behind named operations. |
+| The list inside `Collection<T>` | `getCollection()` still returns the mutable list, and about 75 places in the code and tests use it. | Information hiding. Give the collection named operations, such as size and iteration, and stop returning the list. |
 
 ## Verified test baseline
 
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 164 | 164 | 0 | 0 | 0 |
+| `refactored` | 167 | 167 | 0 | 0 | 0 |
 
 All 27 original failures now have a passing equivalent in `refactored`.
