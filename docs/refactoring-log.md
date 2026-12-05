@@ -185,6 +185,17 @@ The inventory fix was already in place when this step began. Checkout checked al
 
 **Change made during measurement.** `CustomerMenu.showShoppingPage` was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
 
+## Admin listings and console output
+
+**Changed** `User.java`, `Product.java`, `Camera.java`, `Computer.java`, `CartProduct.java`, `Rating.java`, `Collection.java`, `CartMenu.java` and `CustomerMenu.java`.
+
+| Before | Principle or defect | After |
+| --- | --- | --- |
+| The admin user listing printed each account's password through `User.toString()`. | **Information hiding** | The listing displays the user ID, username and access level. Passwords are excluded from the account description. |
+| `toString()` in `User`, `Product`, `CartProduct` and `Rating` printed directly to the console and returned an empty string. Some callers relied on the printing side effect. | **POLA** and **SRP** | The methods return formatted text. The menus and `Collection.listCollection()` print it when needed. |
+
+**Verification.** The regression test opens the admin user listing and checks that it displays the expected account fields while excluding both the password label and the stored password. The earlier moderation tests checked account removal. Maven ran 138 tests in `refactored` with zero failures, errors or skipped tests. [UserModerationMenuTest.java](../refactored/src/test/java/features/console/menu/UserModerationMenuTest.java)
+
 ## Remaining project smells and defects
 
 | Area and files | What remains in the current code | Principle or defect and possible correction |
@@ -193,13 +204,12 @@ The inventory fix was already in place when this step began. Checkout checked al
 | Size of `CustomerMenu` | WMC 69 over 17 methods: shopping page, cart, ratings, order history and account settings. | **SRP**, extract class. Move the shopping page and the ratings prompts into their own menu. |
 | Roles in `LoginMenu` | Session dispatch assumes admin or customer. | Extensibility. Give role dispatch an explicit mapping when another role is required. |
 | Lookups in `Collection<T>` | The collection exposes its mutable list and contains casts specific to users and products. Missing IDs are now handled by the menus. | Information hiding and cohesion. Put typed lookups behind named operations. |
-| Display in `User`, `Product`, `CartProduct` and `Collection.listCollection()` | Several `toString()` methods print directly and return an empty string. User display currently includes the password. | POLA and information hiding. Move formatted output and its callers together, and define user-facing account display fields explicitly. |
 
 ## Verified test baseline
 
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 137 | 137 | 0 | 0 | 0 |
+| `refactored` | 138 | 138 | 0 | 0 | 0 |
 
-The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the login prompt fix and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
+The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the admin listing and display changes and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
