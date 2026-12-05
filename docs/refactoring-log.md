@@ -1,19 +1,15 @@
 # Refactoring log
 
-This log compares the original console application in [originale](../originale) with the working implementation in [refactored](../refactored). It records the files added or changed, the design issues and defects addressed, and the evidence for each change. [Complexity metrics](#complexity-metrics) compares the two versions, and [remaining work](#remaining-project-smells-and-defects) lists what was left as it is.
-
 ## Maven structure and original test baseline
 
 | Files added or changed | Before | Improvement |
 | --- | --- | --- |
-| Added [originale/pom.xml](../originale/pom.xml) and moved the original Java sources under `originale/src/main/java`. Updated the original VS Code source-root settings. | The original application used a flat Java source tree with no independent Maven test entry point. | Maven discovers the existing packages and runs the baseline suite with JUnit. This was a build and source-layout change. |
-| Configured [refactored/pom.xml](../refactored/pom.xml) and organized its sources and tests under Maven's standard directories. | The two versions needed their own build and test setup. An early root aggregator was later removed. | Each module now builds from its own POM. The refactored module uses Java 17, JUnit Jupiter and a pinned test runner. |
+| Added [originale/pom.xml](../originale/pom.xml) and moved the original Java sources under `originale/src/main/java`. | The original application used a flat Java source tree with no independent Maven test entry point. | Maven discovers the existing packages and runs the baseline suite with JUnit. |
+| Configured [refactored/pom.xml](../refactored/pom.xml) and organized its sources and tests under Maven's standard directories. | The two versions needed their own build and test setup. | Each module now builds from its own POM. The refactored module uses Java 17, JUnit Jupiter and a pinned test runner. |
 | Added the [originale test suite](../originale/src/test/java), including [TestInput.java](../originale/src/test/java/support/TestInput.java). | There was no repeatable baseline for the cart, checkout or missing-input scenarios. Legacy scanners created inside application classes made scripted input awkward. | The suite checks authentication, administration, cart pricing, search and filters, ratings, promotions, payment, orders and collection utilities. The helper temporarily replaces a scanner and restores it after a test. |
 | Added [the Java CI workflow](../.github/workflows/ci.yml). | Build verification depended on running Maven locally. | Pushes and pull requests trigger `mvn --batch-mode clean verify` in `refactored` on Java 17 and upload the resulting JAR as a build artifact. |
 
 ## Cart pricing and quantity rules
-
-**Changed** [Cart.java](../refactored/src/main/java/features/shoppingCart/Cart.java) and [CartProduct.java](../refactored/src/main/java/features/shoppingCart/CartProduct.java). **Added** [DiscountStrategy.java](../refactored/src/main/java/features/promotions/DiscountStrategy.java), [NoDiscount.java](../refactored/src/main/java/features/promotions/NoDiscount.java) and [PercentageDiscount.java](../refactored/src/main/java/features/promotions/PercentageDiscount.java). Commits `a2c9b25`, `5b74804`, `073661f` and `6ab2580` capture the initial corrections, and `748cceb` the consistent totals and discounts.
 
 | Before | Principle or defect | After |
 | --- | --- | --- |
@@ -49,13 +45,9 @@ This log compares the original console application in [originale](../originale) 
 | Passwords appeared on screen as they were typed at registration, login and password change. | Security and **DIP** | The menus read passwords through the `PasswordInput` interface. `App` passes [HiddenPasswordInput.java](../refactored/src/main/java/features/console/HiddenPasswordInput.java), which uses `Console.readPassword()`, when a real terminal is attached; with piped input and in tests, passwords are read from the scanner like other lines. |
 | Banning a user, or removing or modifying a product, with an unknown ID called `get(-1)` and crashed. | Correctness, validate before acting | `UserModerationMenu` and `ProductManagementMenu` look the ID up first. An unknown ID prints "Nothing was changed." and leaves the lists as they were. |
 
-**Verification.** [CartMenuTest.java](../refactored/src/test/java/features/console/menu/CartMenuTest.java) checks invalid removal, unknown cart item numbers and a zero total after removing the last item. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks remaining stock, exact limits, cancellation, account settings, navigation and rating from the order history. [AdminMenuTest.java](../refactored/src/test/java/features/console/menu/AdminMenuTest.java) checks the return to Welcome and the repeated product-management options after an unknown category. [ProductManagementMenuTest.java](../refactored/src/test/java/features/console/menu/ProductManagementMenuTest.java) checks unknown IDs, removal and editing a price, a label with spaces and an invalid edit choice. [LoginMenuTest.java](../refactored/src/test/java/features/console/menu/LoginMenuTest.java) and [AuthTest.java](../refactored/src/test/java/features/userAuth/AuthTest.java) check failed logins, letters instead of numbers, the end of input, registration, the admin session and logout. The tests supply scripted scanners through constructors or parameters.
+**Verification.** [CartMenuTest.java](../refactored/src/test/java/features/console/menu/CartMenuTest.java) checks invalid removal, unknown cart item numbers and a zero total after removing the last item. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks remaining stock, exact limits, cancellation, account settings, navigation and rating from the order history. [AdminMenuTest.java](../refactored/src/test/java/features/console/menu/AdminMenuTest.java) checks the return to Welcome and the repeated product-management options after an unknown category. [UserModerationMenuTest.java](../refactored/src/test/java/features/console/menu/UserModerationMenuTest.java) checks bans and that the user list shows IDs and names but no password. [ProductManagementMenuTest.java](../refactored/src/test/java/features/console/menu/ProductManagementMenuTest.java) checks unknown IDs, removal and editing a price, a label with spaces and an invalid edit choice. [LoginMenuTest.java](../refactored/src/test/java/features/console/menu/LoginMenuTest.java) and [AuthTest.java](../refactored/src/test/java/features/userAuth/AuthTest.java) check failed logins, letters instead of numbers, the end of input, registration, the admin session and logout.
 
 ## Product creation, search and filtering
-
-**Added** [ProductCategoryDefinition.java](../refactored/src/main/java/features/console/product/ProductCategoryDefinition.java), [ComputerCategoryDefinition.java](../refactored/src/main/java/features/console/product/ComputerCategoryDefinition.java), [CameraCategoryDefinition.java](../refactored/src/main/java/features/console/product/CameraCategoryDefinition.java), [ProductCategoryRegistry.java](../refactored/src/main/java/features/console/product/ProductCategoryRegistry.java) and [ProductCommonData.java](../refactored/src/main/java/features/console/product/ProductCommonData.java).
-
-**Changed** [App.java](../refactored/src/main/java/App.java), the admin and customer menu flows, [FilteredProducts.java](../refactored/src/main/java/features/search/FilteredProducts.java), [Product.java](../refactored/src/main/java/features/productManagement/Product.java), [Computer.java](../refactored/src/main/java/features/productManagement/Computer.java) and [Camera.java](../refactored/src/main/java/features/productManagement/Camera.java). [SearchProduct.java](../refactored/src/main/java/features/search/SearchProduct.java) handles name search.
 
 | Before | Principle or smell | After |
 | --- | --- | --- |
@@ -72,33 +64,11 @@ This log compares the original console application in [originale](../originale) 
 
 ## Checkout stock validation
 
-**Changed** `PaymentCheckout.java` and **added** the first test in `PaymentCheckoutTest.java` before the payment-gateway step.
-
 | Before | Defect | After |
 | --- | --- | --- |
 | Checkout deducted stock from each product while validating the cart. A later unavailable product or a declined payment could leave quantities reduced despite the failed purchase. | Inventory changed before approval | Checkout validates every cart entry first and deducts inventory only after approval. The regression test adds two products while stock is available, then lowers the second product's stock. Rejection preserves both stock quantities, the cart and history. |
 
 ## Checkout payment decision
-
-The inventory fix was already in place when this step began. Checkout checked all cart entries before deduction, and a regression test covered an unavailable second item. This step makes payment approval explicit and testable.
-
-### Files added
-
-| File | Purpose |
-| --- | --- |
-| [PaymentGateway.java](../refactored/src/main/java/features/payment/PaymentGateway.java) | Defines `pay(float amount)`, the approval decision checkout needs. |
-| [PaymentTest.java](../refactored/src/test/java/features/payment/PaymentTest.java) | Checks that each missing card field results in refusal before the credit check runs. |
-
-### Files changed
-
-| File | Change |
-| --- | --- |
-| [PaymentCheckout.java](../refactored/src/main/java/features/orderProcessing/PaymentCheckout.java) | Receives the gateway and scanner as parameters. Checks stock, requests payment once for the payable total, and completes the purchase only on approval. |
-| [Payment.java](../refactored/src/main/java/features/payment/Payment.java) | Implements the gateway. Reads and validates card details, then runs the simulated credit check. Tests can supply a predictable credit decision. |
-| [CustomerMenu.java](../refactored/src/main/java/features/console/menu/CustomerMenu.java) | Supplies the payment implementation and passes the same scanner to checkout confirmation and card entry. |
-| `PaymentCheckoutTest.java`, later renamed to [CheckoutServiceTest.java](../refactored/src/test/java/features/orderProcessing/CheckoutServiceTest.java) | Extends the stock regression test to verify that it skips payment. Adds refusal and approval cases. |
-
-### Smells, principles and corrections
 
 | Before | Principle or defect | After |
 | --- | --- | --- |
@@ -107,7 +77,7 @@ The inventory fix was already in place when this step began. Checkout checked al
 | `collectPaymentInformation()` printed a failure message for missing details and returned `void`. Checkout still ran the credit check and could create an order. | Correctness defect | Missing details produce a refusal before the credit check. Refusal preserves stock, the cart and order history. |
 | The checkout prompt and the card prompts each opened a scanner on `System.in`. | Shared input ownership | Both operations read through the scanner already used by `CustomerMenu`. |
 
-### Verification
+**Verification.**
 
 - **Insufficient stock.** The second item is unavailable. Both stock quantities and the cart are preserved, no order is created, and the gateway is skipped.
 - **Declined payment.** The gateway receives the payable total once. Stock, the cart and order history are preserved.
@@ -117,34 +87,17 @@ The inventory fix was already in place when this step began. Checkout checked al
 
 ## Extracting the checkout service (SRP and Facade)
 
-### Files added
-
-| File | Purpose |
-| --- | --- |
-| [CheckoutService.java](../refactored/src/main/java/features/orderProcessing/CheckoutService.java) | Provides the checkout operation and returns its outcome to the caller. |
-
-### Files changed
-
-| File | Change |
-| --- | --- |
-| [PaymentCheckout.java](../refactored/src/main/java/features/orderProcessing/PaymentCheckout.java) | Asks for confirmation, calls the service and displays a message based on the result. |
-| [CheckoutServiceTest.java](../refactored/src/test/java/features/orderProcessing/CheckoutServiceTest.java) | The former `PaymentCheckoutTest` now exercises purchase decisions through the service. |
-
-### Smells, principles and corrections
-
 | Before | Principle or pattern | After |
 | --- | --- | --- |
 | Changing the confirmation prompt or the purchase rules required editing `PaymentCheckout.paymentMenu()`. | **SRP** and **Extract Class** | The menu owns the console interaction. The service owns the purchase rules. |
 | The menu coordinated stock checks, payment, inventory updates and order recording. | **Facade** | The menu calls `checkout(cart, customer)` once. The service validates all cart entries, requests payment and, on approval, deducts stock, records the order and clears the cart. |
 
-### Verification
+**Verification.**
 
 - **Service outcomes.** An empty cart returns `EMPTY_CART` before payment. If the second product is unavailable, the service returns `INSUFFICIENT_STOCK` with its label and preserves both stock quantities. A declined payment preserves the cart and history. An approved payment records one order and clears the cart.
-- **Menu behavior.** The console tests check that an empty cart skips the card prompts and that a missing card number returns the customer to the cart with the purchase state preserved. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java)
+- **Menu behavior.** [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an empty cart skips the card prompts and that a missing card number returns the customer to the cart with the purchase state preserved.
 
 ## Order history
-
-**Added** [OrderLine.java](../refactored/src/main/java/features/trasnactionHistory/OrderLine.java). **Changed** [Order.java](../refactored/src/main/java/features/trasnactionHistory/Order.java), [CartProduct.java](../refactored/src/main/java/features/shoppingCart/CartProduct.java), [Cart.java](../refactored/src/main/java/features/shoppingCart/Cart.java), [CheckoutService.java](../refactored/src/main/java/features/orderProcessing/CheckoutService.java) and [CustomerMenu.java](../refactored/src/main/java/features/console/menu/CustomerMenu.java).
 
 | Before | Principle or defect | After |
 | --- | --- | --- |
@@ -156,8 +109,6 @@ The inventory fix was already in place when this step began. Checkout checked al
 **Verification.** [OrderTest.java](../refactored/src/test/java/features/trasnactionHistory/OrderTest.java) keeps the 3 original order tests and adds catalogue edits after the order, the cart price kept after a price rise, and a description that prints nothing. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that a removed product is not offered for rating.
 
 ## Empty-input boundary cases
-
-**Changed** [Product.java](../refactored/src/main/java/features/productManagement/Product.java) and [CustomRandomGenerator.java](../refactored/src/main/java/features/utilityClasses/CustomRandomGenerator.java).
 
 | Before | Defect | After |
 | --- | --- | --- |
@@ -192,17 +143,6 @@ The inventory fix was already in place when this step began. Checkout checked al
 
 **Change made during measurement.** `CustomerMenu.showShoppingPage` was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
 
-## Admin listings and console output
-
-**Changed** `User.java`, `Product.java`, `CartProduct.java`, `Rating.java` and `UserModerationMenu.java`.
-
-| Before | Principle or defect | After |
-| --- | --- | --- |
-| The admin user listing printed each account's password through `User.toString()`. | **Information hiding** | The listing shows each account's ID and name, in a Customers box and an Admins box. Passwords are never displayed. |
-| `toString()` in `User`, `Product`, `CartProduct` and `Rating` printed directly to the console and returned an empty string. Some callers relied on the printing side effect. | **POLA** and **SRP** | The methods return short text and print nothing. The screens build their output from `Product.details()`, the getters and `ConsoleBox`. |
-
-**Verification.** [UserModerationMenuTest.java](../refactored/src/test/java/features/console/menu/UserModerationMenuTest.java) opens the admin user listing and checks that it shows each account's ID and name while excluding the password label and the stored password.
-
 ## Remaining project smells and defects
 
 | Area and files | What remains in the current code | Principle or defect and possible correction |
@@ -219,4 +159,4 @@ The inventory fix was already in place when this step began. Checkout checked al
 | `originale` | 72 | 45 | 27 | 0 | 0 |
 | `refactored` | 164 | 164 | 0 | 0 | 0 |
 
-The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after merging the admin listing changes and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
+All 27 original failures now have a passing equivalent in `refactored`.
