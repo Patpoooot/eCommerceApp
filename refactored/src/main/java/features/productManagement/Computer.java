@@ -1,5 +1,7 @@
 package features.productManagement;
 
+import java.util.List;
+
 public class Computer extends Product {
     private String computerCPU;
     private String computerGPU;
@@ -44,15 +46,12 @@ public class Computer extends Product {
 
     @Override
     public String productCategory() {
-        System.out.println("Category: Computer");
-        return categoryCode();
-
+        return "Computer";
     }
 
     @Override
-    public void productInfo() {
-        productCategory();
-        super.productInfo();
+    protected List<String> categoryDetails() {
+        return List.of("CPU: " + computerCPU, "GPU: " + computerGPU, "RAM: " + computerRAM);
     }
 
 }

@@ -1,5 +1,7 @@
+import java.io.Console;
 import java.util.Scanner;
 import java.util.List;
+import features.console.HiddenPasswordInput;
 import features.console.menu.LoginMenu;
 import features.console.product.ProductCategoryRegistry;
 import features.console.product.ComputerCategoryDefinition;
@@ -9,6 +11,7 @@ import features.productManagement.Camera;
 import features.productManagement.Computer;
 import features.productManagement.Product;
 import features.utilityClasses.Collection;
+import features.utilityClasses.PasswordInput;
 
 public class App {
     public static void main(String[] args) {
@@ -29,6 +32,10 @@ public class App {
         productsDataBase.addCollectable(new Camera("canon-911", "dummu description", 25, 10, 4700, "Canon", "x9mm"));
         productsDataBase.addCollectable(new Camera("nikon-911", "dummu description", 0, 10, 4700, "Nikon", "x1.5mm"));
 
-        new LoginMenu(usersDataBase, productsDataBase, categories, input).run();
+        // No console when the input is piped or redirected: passwords are then read like any other line.
+        Console console = System.console();
+        PasswordInput passwords = (console != null) ? new HiddenPasswordInput(console) : () -> input.nextLine();
+
+        new LoginMenu(usersDataBase, productsDataBase, categories, input, passwords).run();
     }
 }

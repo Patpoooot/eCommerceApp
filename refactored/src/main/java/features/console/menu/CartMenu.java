@@ -1,7 +1,10 @@
 package features.console.menu;
 
+import features.console.ConsoleBox;
 import features.shoppingCart.Cart;
 import features.shoppingCart.CartProduct;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class CartMenu {
@@ -13,23 +16,38 @@ public class CartMenu {
         this.sc = sc;
     }
 
-    public int show() {
-        System.out.println("You have " + cart.entryCount() + " total Items");
-        System.out.println("Your total comes up to $" + cart.getTotalPrice());
-        System.out.println("&|-----------------------------------|&");
-
+    // Numbered because the actions below select an item by its number.
+    private List<String> cartRows() {
+        List<String> rows = new ArrayList<>();
+        int number = 1;
         for (CartProduct item : cart.items()) {
-            // toString() prints the item itself and returns "".
-            item.toString();
-            System.out.println("-----------------------------");
+            rows.add(String.format("%2d. %-11.11s x%-3d %10s = %10s", number,
+                    item.getAssociatedProduct().getProductLabel(), item.getQuantityInCart(),
+                    ConsoleBox.money(item.getUnitPrice()), ConsoleBox.money(item.getTotalPrice())));
+            number++;
         }
+        if (rows.isEmpty()) {
+            rows.add("Your cart is empty.");
+            return rows;
+        }
+        rows.add("");
+        if (cart.getTotalPrice() < cart.getSubtotal()) {
+            rows.add(String.format("%-34s%10s", "Subtotal:", ConsoleBox.money(cart.getSubtotal())));
+            rows.add(String.format("%-34s%10s", "Total after discount:", ConsoleBox.money(cart.getTotalPrice())));
+        } else {
+            rows.add(String.format("%-34s%10s", "Total:", ConsoleBox.money(cart.getTotalPrice())));
+        }
+        return rows;
+    }
 
-        System.out.println("&|-----------------------------------|&");
+    public int show() {
+        System.out.println();
+        ConsoleBox.print("Your cart", cartRows());
         System.out.println("Choose an action:");
-        System.out.println("1. Add quantity");
-        System.out.println("2. Lower quantity");
-        System.out.println("3. Remove product");
-        System.out.println("0. Exit");
+        System.out.println("1) Add quantity");
+        System.out.println("2) Lower quantity");
+        System.out.println("3) Remove product");
+        System.out.println("0) Exit");
 
         int choice = sc.nextInt();
         sc.nextLine();

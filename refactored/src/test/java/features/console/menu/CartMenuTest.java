@@ -1,5 +1,8 @@
 package features.console.menu;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 import features.productManagement.Camera;
@@ -17,6 +20,40 @@ class CartMenuTest {
     void setUp() {
         cart = new Cart();
         product = new Camera("Canon", "Camera", 10, 20, 100, "Canon", "50mm");
+    }
+
+    private String outputOf(CartMenu menu) {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+        System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
+        try {
+            menu.show();
+        } finally {
+            System.setOut(originalOut);
+        }
+        return output.toString(StandardCharsets.UTF_8);
+    }
+
+    // 10% off 100 gives 90 per unit in the cart; the catalogue price of 100 must not appear.
+    @Test
+    void cartIsShownInABoxWithTheCartPrice() {
+        cart.addToCart(product, 2);
+
+        String output = outputOf(new CartMenu(cart, new Scanner("0\n")));
+
+        assertTrue(output.contains("Your cart"), output);
+        assertTrue(output.contains("|   1. Canon"), output);
+        assertTrue(output.contains("x2"), output);
+        assertTrue(output.contains("$90.00"), output);
+        assertTrue(output.contains("$180.00"), output);
+        assertFalse(output.contains("100"), output);
+    }
+
+    @Test
+    void emptyCartSaysSo() {
+        String output = outputOf(new CartMenu(cart, new Scanner("0\n")));
+
+        assertTrue(output.contains("|  Your cart is empty."), output);
     }
 
     @Test

@@ -1,5 +1,8 @@
 package features.console.menu;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Scanner;
 
@@ -35,7 +38,78 @@ class CustomerMenuTest {
     }
 
     private CustomerMenu menuWithInput(String input) {
-        return new CustomerMenu(customer, cart, new Scanner(input));
+        Scanner sc = new Scanner(input);
+        return new CustomerMenu(customer, cart, sc, () -> sc.nextLine());
+    }
+
+    // 2 = change password; the scanner has no password line, so it must come from the password input.
+    @Test
+    void newPasswordIsTakenFromThePasswordInput() {
+        new CustomerMenu(customer, cart, new Scanner("2\n"), () -> "hidden").showAccountSettings(usersWithOmar());
+
+        assertEquals("hidden", customer.getUserPassword());
+    }
+
+    private String outputOf(Runnable screen) {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream originalOut = System.out;
+        System.setOut(new PrintStream(output, true, StandardCharsets.UTF_8));
+        try {
+            screen.run();
+        } finally {
+            System.setOut(originalOut);
+        }
+        return output.toString(StandardCharsets.UTF_8);
+    }
+
+    // 4 = log out straight away.
+    @Test
+    void welcomeShowsTheNameWithoutTheUserId() {
+        String output = outputOf(() -> menuWithInput("4\n")
+                .showNavigation(usersWithOmar(), products, new ProductCategoryRegistry(List.of(
+                        new ComputerCategoryDefinition(), new CameraCategoryDefinition()))));
+
+        assertTrue(output.contains("Welcome back Customer amina" + System.lineSeparator()), output);
+    }
+
+    // 3 = view all products, 1 = ratings of product 1, -1 = leave ratings, 0 = do not add to cart.
+    @Test
+    void ratingsAreShownInABox() {
+        customer.rate(camera, 3, "good camera");
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+
+        String output = outputOf(() -> menuWithInput("3\n1\n-1\n0\n").showShoppingPage(products, categories));
+
+        assertTrue(output.contains("Ratings for Canon"), output);
+        assertTrue(output.contains("|  amina"), output);
+        assertTrue(output.contains("3 stars (satisfied)"), output);
+        assertTrue(output.contains("|  good camera"), output);
+    }
+
+    // 3 = view all products, -1 = skip ratings, 0 = do not add to cart.
+    @Test
+    void productsAreListedInNumberedBoxes() {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+
+        String output = outputOf(() -> menuWithInput("3\n-1\n0\n").showShoppingPage(products, categories));
+
+        assertTrue(output.contains("1. Canon"), output);
+        assertTrue(output.contains("|  Brand: Canon"), output);
+        assertTrue(output.contains("|  Price: $100.00"), output);
+    }
+
+    @Test
+    void historyShowsEachOrderInABox() {
+        buyOneCamera();
+
+        String output = outputOf(() -> menuWithInput("no\n").showTransactionHistory(products));
+
+        assertTrue(output.contains("Order "), output);
+        assertTrue(output.contains("|  Customer: amina"), output);
+        assertTrue(output.contains("Total paid:"), output);
+        assertTrue(output.contains("$100.00"), output);
     }
 
     private Collection<User> usersWithOmar() {
@@ -139,7 +213,7 @@ class CustomerMenuTest {
 
         // Confirm checkout, leave the card number empty, then exit the cart menu.
         try (Scanner input = new Scanner("2\nyes\n\n12/30\n123\n0\n")) {
-            CustomerMenu menu = new CustomerMenu(customer, cart, input);
+            CustomerMenu menu = new CustomerMenu(customer, cart, input, () -> input.nextLine());
             assertEquals(0, menu.showCartInterface());
         }
 
@@ -194,17 +268,27 @@ class CustomerMenuTest {
         assertEquals(0, cart.entryCount());
     }
 
+    // 1 = search, "ano" is part of "Canon", -1 = skip ratings, 1 = add, product 1, quantity 2, confirm.
     @Test
-    void singleProductAdditionAboveRemainingStockIsReportedAndCartIsUnchanged() {
-        cart.addToCart(camera, 6);
-        // Same dialog for a searched product: the product number is asked but not used.
-        CustomerMenu menu = menuWithInput("1\n1\n6\nyes\n");
+    void searchByPartOfTheLabelListsMatchesToChooseFrom() {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
 
-        int choice = menu.addToCartInterface(camera);
+        String output = outputOf(() -> menuWithInput("1\nano\n-1\n1\n1\n2\nyes\n")
+                .showShoppingPage(products, categories));
 
-        assertEquals(1, choice);
-        assertEquals(6, cart.items().get(0).getQuantityInCart());
-        assertEquals(600f, cart.getTotalPrice(), 0.001f);
+        assertTrue(output.contains("1. Canon"), output);
+        assertEquals(2, cart.items().get(0).getQuantityInCart());
+    }
+
+    @Test
+    void searchWithoutMatchSaysSo() {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+
+        String output = outputOf(() -> menuWithInput("1\nnikon\n").showShoppingPage(products, categories));
+
+        assertTrue(output.contains("No product label contains \"nikon\"."), output);
     }
 
     @Test

@@ -1,5 +1,7 @@
 package features.productManagement;
 
+import java.util.List;
+
 public class Camera extends Product {
 
     private String cameraBrand;
@@ -34,14 +36,11 @@ public class Camera extends Product {
 
     @Override
     public String productCategory() {
-        System.out.println("Category: Camera");
-        return categoryCode();
-
+        return "Camera";
     }
 
     @Override
-    public void productInfo() {
-        productCategory();
-        super.productInfo();
+    protected List<String> categoryDetails() {
+        return List.of("Brand: " + cameraBrand, "Lens: " + cameraLens);
     }
 }

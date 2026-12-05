@@ -17,10 +17,15 @@ class AuthTest {
         users.addCollectable(new Customer("amina", "secret", 0));
     }
 
+    private int authMenuWithInput(String input) {
+        Scanner sc = new Scanner(input);
+        return Auth.authMenu(users, sc, () -> sc.nextLine());
+    }
+
     @Test
     void loginReadsTheGivenInput() {
         // Log in, username, password.
-        int index = Auth.authMenu(users, new Scanner("2\namina\nsecret\n"));
+        int index = authMenuWithInput("2\namina\nsecret\n");
 
         assertEquals(0, index);
     }
@@ -28,10 +33,25 @@ class AuthTest {
     @Test
     void registrationReadsTheGivenInput() {
         // New account, customer, username, password.
-        int index = Auth.authMenu(users, new Scanner("1\n2\nsara\npw\n"));
+        int index = authMenuWithInput("1\n2\nsara\npw\n");
 
         assertEquals(1, index);
         assertEquals("sara", users.getCollection().get(1).getUserName());
+    }
+
+    // The scanner has no password line: it must come from the password input.
+    @Test
+    void loginTakesThePasswordFromThePasswordInput() {
+        int index = Auth.authMenu(users, new Scanner("2\namina\n"), () -> "secret");
+
+        assertEquals(0, index);
+    }
+
+    @Test
+    void registrationTakesThePasswordFromThePasswordInput() {
+        Auth.authMenu(users, new Scanner("1\n2\nsara\n"), () -> "hidden");
+
+        assertEquals(1, Auth.findUser(users, "sara", "hidden"));
     }
 
     @Test

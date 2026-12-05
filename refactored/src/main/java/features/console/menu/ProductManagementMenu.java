@@ -2,6 +2,7 @@ package features.console.menu;
 
 import features.userAuth.Admin;
 import java.util.Scanner;
+import features.console.ProductView;
 import features.console.product.ProductCategoryDefinition;
 import features.console.product.ProductCategoryRegistry;
 import features.console.product.ProductCommonData;
@@ -20,8 +21,9 @@ public class ProductManagementMenu {
     }
 
     public void adminDashBoardProductManagement(Collection<Product> products) {
-        System.out.println("Admin " + admin.getUserID() + " Dashboard/ProductManagement section");
         while (true) {
+            System.out.println();
+            System.out.println("Admin dashboard / Product management");
             System.out.println("1) List all products in the database");
             System.out.println("2) Remove a product");
             System.out.println("3) Add a new product");
@@ -31,20 +33,17 @@ public class ProductManagementMenu {
             sc.nextLine();
             switch (choice) {
                 case 1:
-                    products.listCollection();
-                    return;
+                    ProductView.printWithIds(products);
+                    break;
                 case 2:
                     removeSelectedProduct(products);
-                    return;
+                    break;
                 case 3:
-                    // An unknown category shows this dashboard again.
-                    if (promptForNewProduct(products)) {
-                        return;
-                    }
+                    promptForNewProduct(products);
                     break;
                 case 4:
                     modifySelectedProduct(products);
-                    return;
+                    break;
                 case 5:
                     return;
                 default:
@@ -55,15 +54,16 @@ public class ProductManagementMenu {
     }
 
     private void removeSelectedProduct(Collection<Product> products) {
-        System.out.println("Type Product's ID to remove");
+        System.out.println("Enter the ID of the product to remove:");
         Product product = readKnownProduct(products);
         if (product != null) {
             products.removeCollectable(product);
+            System.out.println(product.getProductLabel() + " (ID " + product.getProductID() + ") was removed.");
         }
     }
 
     private void modifySelectedProduct(Collection<Product> products) {
-        System.out.println("Enter product ID to modify");
+        System.out.println("Enter the ID of the product to modify:");
         Product product = readKnownProduct(products);
         if (product != null) {
             editProduct(product);
@@ -123,7 +123,7 @@ public class ProductManagementMenu {
         return products.getCollection().get(index);
     }
 
-    private boolean promptForNewProduct(Collection<Product> products) {
+    private void promptForNewProduct(Collection<Product> products) {
         System.out.println("Adding a new product:");
         ProductCommonData data = readCommonProductData();
         System.out.print("Enter product category (" + categories.categoryCodes() + "): ");
@@ -132,11 +132,10 @@ public class ProductManagementMenu {
         if (definition == null) {
             System.out.println("Invalid category. Please choose either "
                     + categories.categoryCodes() + ".");
-            return false;
+            return;
         }
         products.addCollectable(definition.create(data, sc));
         System.out.println("Product added successfully!");
-        return true;
     }
 
     private ProductCommonData readCommonProductData() {

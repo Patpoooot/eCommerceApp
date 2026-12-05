@@ -27,7 +27,7 @@ class AdminMenuTest {
         String output = runMenu("1\n1\n3\n2\n", new Collection<>());
 
         int firstWelcome = output.indexOf("Welcome back Admin");
-        int moderation = output.indexOf("Dashboard/Moderation section");
+        int moderation = output.indexOf("Admin dashboard / Moderation");
         int secondWelcome = output.lastIndexOf("Welcome back Admin");
 
         assertTrue(firstWelcome >= 0, "The menu should start at Welcome");
@@ -68,7 +68,7 @@ class AdminMenuTest {
     }
 
     private String runMenu(String answers, Collection<Product> products) {
-        Admin admin = new Admin("admin", "test-password", 1, "PC");
+        Admin admin = new Admin("admin", "test-password", 1);
         Collection<User> users = new Collection<>();
         users.addCollectable(admin);
         ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(

@@ -67,13 +67,9 @@ public class CartProduct {
         cartProducts.removeCollectable(this);
     }
 
+    @Override
     public String toString() {
-        System.out.println("Product's name: " + associatedProduct.productCategory());
-        System.out.println("Product's name: " + associatedProduct.getProductLabel());
-        System.out.println("Price per unit: " + associatedProduct.getProductPrice());
-        System.out.println("Quantity in cart: " + quantityInCart);
-        System.out.println("Total price: " + getTotalPrice());
-        return "";
+        return associatedProduct.getProductLabel() + " x" + quantityInCart;
     }
 
     

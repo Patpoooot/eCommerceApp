@@ -46,12 +46,9 @@ public abstract class User {
         this.userAccessLevel = userAccessLevel;
     }
 
+    @Override
     public String toString() {
-        System.out.println("ID: " + userID);
-        System.out.println("Username: " + userName);
-        System.out.println("Password: " + userPassword);
-        System.out.println("Accesslevel: " + userAccessLevel);
-        return "";
+        return userName;
     }
 
 }

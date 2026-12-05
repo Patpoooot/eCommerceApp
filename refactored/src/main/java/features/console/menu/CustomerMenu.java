@@ -1,8 +1,12 @@
 package features.console.menu;
 
+import features.console.ConsoleBox;
+import features.console.ProductView;
 import features.userAuth.Auth;
 import features.userAuth.Customer;
 import features.userAuth.User;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 import java.util.Map;
 import java.util.TreeMap;
@@ -12,6 +16,7 @@ import features.productManagement.Product;
 import features.search.FilteredProducts;
 import features.search.SearchProduct;
 import features.utilityClasses.Collection;
+import features.utilityClasses.PasswordInput;
 
 import features.orderProcessing.PaymentCheckout;
 import features.payment.Payment;
@@ -25,11 +30,13 @@ public class CustomerMenu {
     private final Customer customer;
     private final Cart customerCart;
     private final Scanner sc;
+    private final PasswordInput passwords;
 
-    public CustomerMenu(Customer customer, Cart customerCart, Scanner sc) {
+    public CustomerMenu(Customer customer, Cart customerCart, Scanner sc, PasswordInput passwords) {
         this.customer = customer;
         this.customerCart = customerCart;
         this.sc = sc;
+        this.passwords = passwords;
     }
 
     public void showNavigation(Collection<User> users, Collection<Product> products,
@@ -60,14 +67,15 @@ public class CustomerMenu {
     }
 
     private int showWelcome() {
-        System.out.println("Welcome back Customer " + customer.getUserName() + " " + customer.getUserID());
+        System.out.println();
+        System.out.println("Welcome back Customer " + customer.getUserName());
         while (true) {
             System.out.println("1) Shopping page");
-            System.out.println("2)Your cart");
+            System.out.println("2) Your cart");
             System.out.println("3) Account settings");
             System.out.println("4) Log out");
             System.out.println("5) View transaction history");
-            System.out.println("6) apply a discount");
+            System.out.println("6) Apply a discount");
             int choice = sc.nextInt();
             sc.nextLine();
             if (choice >= 1 && choice <= 6) {
@@ -77,17 +85,21 @@ public class CustomerMenu {
     }
 
     private void showDiscount() {
-        System.out.println("Generating a discount value");
+        System.out.println();
+        System.out.println("Generating a discount value...");
         System.out.println(customer.applyDiscount(Discount.tryingToGetDiscount()));
-        System.out.println("Updated Cart Total: $" + customerCart.getTotalPrice());
+        System.out.println("Updated cart total: $" + customerCart.getTotalPrice());
     }
 
     public void showTransactionHistory(Collection<Product> products) {
-        System.out.println("Transaction History:");
+        System.out.println();
+        System.out.println("Transaction history");
+        if (customer.getCustomerTransactionHistory().getCollection().isEmpty()) {
+            System.out.println("You have no orders yet.");
+        }
 
         for (Order order : customer.getCustomerTransactionHistory().getCollection()) {
-            System.out.println(order);
-            System.out.println("-----------------------------");
+            showOrder(order);
 
             for (OrderLine line : order.getLines()) {
                 // The admin may have removed the product since the purchase.
@@ -99,6 +111,34 @@ public class CustomerMenu {
                 }
             }
         }
+    }
+
+    private void showOrder(Order order) {
+        List<String> rows = new ArrayList<>();
+        rows.add("Customer: " + order.getOrderUsername());
+        rows.add("");
+        for (OrderLine line : order.getLines()) {
+            rows.add(String.format("%-14.14s x%-3d %10s = %10s", line.getLabel(), line.getQuantity(),
+                    ConsoleBox.money(line.getUnitPrice()), ConsoleBox.money(line.getLineTotal())));
+        }
+        rows.add("");
+        rows.add(String.format("%-33s%10s", "Total paid:", ConsoleBox.money(order.getOrderAmount())));
+        ConsoleBox.print("Order " + order.getOrderID(), rows);
+    }
+
+    private void showRatingsOf(Product product) {
+        List<String> rows = new ArrayList<>();
+        for (Rating rating : product.getCustomerRatings().getCollection()) {
+            if (!rows.isEmpty()) {
+                rows.add("");
+            }
+            rows.add(String.format("%-15s %s", rating.getAuthorName(), rating.starsText()));
+            rows.add(rating.getUserFeedback());
+        }
+        if (rows.isEmpty()) {
+            rows.add("No ratings yet.");
+        }
+        ConsoleBox.print("Ratings for " + product.getProductLabel(), rows);
     }
 
     private void askForRating(Product purchasedProduct) {
@@ -124,40 +164,28 @@ public class CustomerMenu {
 
     private int showProductRatings(Collection<Product> products) {
         while (true) {
-            System.out.println("Enter the number of the product you want to view ratings for enter -1 to exit:");
+            System.out.println("Enter a product number to see its ratings, or -1 to go back:");
             int productNumber = sc.nextInt();
             sc.nextLine();
 
             if (productNumber > 0 && productNumber <= products.getCollection().size()) {
-                products.getCollection().get(productNumber - 1).getCustomerRatings().listCollection();
+                showRatingsOf(products.getCollection().get(productNumber - 1));
             } else if (productNumber == -1) {
                 return 0;
             }
         }
     }
 
-    private int showProductRatings(Product product) {
-        while (true) {
-            System.out.println("Enter the number of the product you want to view ratings for enter -1 to exit:");
-            int productNumber = sc.nextInt();
-            sc.nextLine();
-
-            if (productNumber == 1) {
-                product.getCustomerRatings().listCollection();
-            } else if (productNumber == -1) {
-                return 0;
-            }
-        }
-    }
 
     public int showCartInterface() {
         int choice = -1;
 
         while (choice != 0) {
-            System.out.println("Customer Cart Interface:");
-            System.out.println("1. View Cart");
-            System.out.println("2. Proceed to Checkout");
-            System.out.println("0. Go back");
+            System.out.println();
+            System.out.println("Your cart");
+            System.out.println("1) View cart");
+            System.out.println("2) Proceed to checkout");
+            System.out.println("0) Go back");
 
             choice = sc.nextInt();
             sc.nextLine();
@@ -192,7 +220,8 @@ public class CustomerMenu {
         boolean isValidChoice = false;
 
         while (!isValidChoice) {
-            System.out.println("Choose what to modify:");
+            System.out.println();
+            System.out.println("Account settings: choose what to change");
             System.out.println("1) Change username");
             System.out.println("2) Change password");
             int choice = sc.nextInt();
@@ -208,7 +237,7 @@ public class CustomerMenu {
                     break;
                 case 2:
                     System.out.println("Enter new password:");
-                    customer.setUserPassword(sc.nextLine());
+                    customer.setUserPassword(passwords.read());
                     isValidChoice = true;
                     break;
                 default:
@@ -219,27 +248,26 @@ public class CustomerMenu {
     }
 
     public int showShoppingPage(Collection<Product> products, ProductCategoryRegistry categories) {
-        System.out.println(
-                "Welcome to the showroom ,You can choose to search for products or apply filters for auto searching");
+        System.out.println();
+        System.out.println("Welcome to the showroom. Search for a product, use filters, or view everything.");
 
         int choice = readShoppingChoice();
         switch (choice) {
             case 3:
-                products.listCollection();
+                ProductView.printNumbered(products);
                 showProductRatings(products);
                 addToCartInterface(products);
                 break;
             case 1:
-                String searchInput = "";
-                System.out.println("Enter the label for the product you're looking for");
-                searchInput = sc.nextLine();
-                Product foundProduct = SearchProduct.search(searchInput, products);
-                if (foundProduct == null)
-                    System.out.println("No product(s) found");
-                else {
-                    foundProduct.productInfo();
-                    showProductRatings(foundProduct);
-                    addToCartInterface(foundProduct);
+                System.out.println("Enter all or part of the product label:");
+                String searchInput = sc.nextLine();
+                Collection<Product> matches = SearchProduct.search(searchInput, products);
+                if (matches.getCollection().isEmpty()) {
+                    System.out.println("No product label contains \"" + searchInput + "\".");
+                } else {
+                    ProductView.printNumbered(matches);
+                    showProductRatings(matches);
+                    addToCartInterface(matches);
                 }
                 break;
             case 2:
@@ -248,7 +276,7 @@ public class CustomerMenu {
                 if (filteredProducts == null)
                     System.out.println("No product(s) found");
                 else {
-                    filteredProducts.listCollection();
+                    ProductView.printNumbered(filteredProducts);
                     showProductRatings(filteredProducts);
                     addToCartInterface(filteredProducts);
                 }
@@ -264,10 +292,10 @@ public class CustomerMenu {
     // Asks again until the choice is 1 to 4, so the switch above needs no invalid branch.
     private int readShoppingChoice() {
         while (true) {
-            System.out.println("1)Search for a specific product: ");
-            System.out.println("2)Apply filters for auto-searching");
-            System.out.println("3) view all products");
-            System.out.println("4) go back");
+            System.out.println("1) Search for a product");
+            System.out.println("2) Apply filters");
+            System.out.println("3) View all products");
+            System.out.println("4) Go back");
             int choice = sc.nextInt();
             sc.nextLine();
             if (choice >= 1 && choice <= 4) {
@@ -302,34 +330,12 @@ public class CustomerMenu {
         return choice;
     }
 
-    int addToCartInterface(Product product) {
-        int choice = readAddToCartChoice();
-
-        switch (choice) {
-            case 1:
-                // Kept on purpose: the number is asked but not used.
-                System.out.println("Enter the number of the product you want to add to your cart:");
-                sc.nextInt();
-                sc.nextLine();
-
-                addSelectedProduct(product);
-                break;
-            case 0:
-                System.out.println("Going back to the previous menu.");
-                break;
-            default:
-                System.out.println("Invalid choice. Please try again.");
-                break;
-        }
-
-        return choice;
-    }
 
     private int readAddToCartChoice() {
-        System.out.println("Adding Items to Cart Interface");
-        System.out.println("Choose an action:");
-        System.out.println("1. Add a product to your cart");
-        System.out.println("0. Go back");
+        System.out.println();
+        System.out.println("Add to cart: choose an action");
+        System.out.println("1) Add a product to your cart");
+        System.out.println("0) Go back");
 
         int choice = sc.nextInt();
         sc.nextLine();

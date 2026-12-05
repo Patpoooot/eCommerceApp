@@ -24,6 +24,7 @@ This log compares the original console application in [originale](../originale) 
 | The cart and each line stored a total and changed it with `+=` and `-=`. The two could disagree. | **DRY** and inconsistent derived state | `Cart` calculates the subtotal and the total from its lines each time. A line keeps the discounted unit price from the moment it entered the cart. |
 | A discount overwrote the stored total, so adding or removing items afterwards gave a wrong total. A second discount was multiplied into the first. | **Strategy** and **OCP** | `Cart` is the Strategy context: `getTotalPrice()` applies the current `DiscountStrategy` to the subtotal. A new discount is kept only if it is better. Clearing the cart removes the discount. A new kind of promotion is a new class. |
 | A 0% roll compared the offer with an existing discount even when the cart had none. A 15% discount appeared as "15.000001%". | **POLA** | `Customer.applyDiscount()` returns "No discount this time." for a 0% roll and formats discount rates as whole percentages for display. |
+| The cart screen printed each line between `&|---|&` rules, and its "Price per unit" was the catalogue price, not the discounted price the cart charges. | **POLA** and a display defect | The cart is one box with numbered lines (the actions select by number), the unit price the cart charges, and the total, or the subtotal and total after a discount. `CartProduct.toString()` returns text. |
 | The shopping menu checked stock with its own rule before the cart checked again. | **DRY** | `Cart.validateAddition(...)` is the only rule. The menu calls it before asking for confirmation, so a rejected addition is never confirmed. |
 
 **Verification.** [CartProductTest.java](../refactored/src/test/java/features/shoppingCart/CartProductTest.java) checks quantity and line-price boundaries. [CartTest.java](../refactored/src/test/java/features/shoppingCart/CartTest.java) checks cumulative stock, cart totals, exact-stock additions, state preservation after invalid operations, and the discount kept through later edits. [DiscountStrategyTest.java](../refactored/src/test/java/features/promotions/DiscountStrategyTest.java) checks each rate, including 0 and 1, and rejects rates outside that range. [CustomerTest.java](../refactored/src/test/java/features/userAuth/CustomerTest.java) checks the discount messages.
@@ -42,6 +43,10 @@ This log compares the original console application in [originale](../originale) 
 | Registration checked that a username was free, but renaming did not. Taking another account's name locked that account out. | **DRY** and correctness | `Auth.changeUsername(...)` uses the same check as registration. Account settings call it and refuse a taken name. |
 | `App.main` used a failed login (`-1`) as a list index. A catch-all printed "Error …" and looped forever when the input ended. | Correctness and **POLA** | Added [LoginMenu.java](../refactored/src/main/java/features/console/menu/LoginMenu.java). A failed login returns to the login menu, letters get "Please type a number.", and the program ends with the input. The catch-all is gone. |
 | At start-up the login menu waited for a typed line before printing its prompt, so the app looked frozen until Enter was pressed. | **POLA** | `LoginMenu` prints the prompt first. The end of the input still ends the program. |
+| Headers showed the internal user ID, screens ran together, options mixed `1.`, `1)` and `1)Text`, and ratings and orders were printed between dashes. | **POLA** and readability | Headers show the name only, each screen starts after a blank line, options read `1) Text`, and prompts are punctuated. [ConsoleBox.java](../refactored/src/main/java/features/console/ConsoleBox.java) draws ratings and orders in a 50-character box centered for an 80-column terminal. `Rating` and `Order` return text and print nothing. |
+| Removing a product or banning a user printed nothing, and the user list printed every user's password through `User.toString()`. | **POLA** and information hiding | Removal and bans name what was removed, for example "nikon-911 (ID 5) was removed." Users are listed in two boxes, customers and admins, by ID and name only. `User.toString()` returns the name; the unused `Collection.listCollection()` is gone. |
+| Moderation and product management closed after one action and sent the admin back to Welcome, so two actions meant navigating in again. | **POLA** and consistency with the customer menus | Each section stays open until its Go back option, and its menu is shown again after every action. |
+| Passwords appeared on screen as they were typed at registration, login and password change. | Security and **DIP** | The menus read passwords through the `PasswordInput` interface. `App` passes [HiddenPasswordInput.java](../refactored/src/main/java/features/console/HiddenPasswordInput.java), which uses `Console.readPassword()`, when a real terminal is attached; with piped input and in tests, passwords are read from the scanner like other lines. |
 | Banning a user, or removing or modifying a product, with an unknown ID called `get(-1)` and crashed. | Correctness, validate before acting | `UserModerationMenu` and `ProductManagementMenu` look the ID up first. An unknown ID prints "Nothing was changed." and leaves the lists as they were. |
 
 **Verification.** [CartMenuTest.java](../refactored/src/test/java/features/console/menu/CartMenuTest.java) checks invalid removal, unknown cart item numbers and a zero total after removing the last item. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks remaining stock, exact limits, cancellation, account settings, navigation and rating from the order history. [AdminMenuTest.java](../refactored/src/test/java/features/console/menu/AdminMenuTest.java) checks the return to Welcome and the repeated product-management options after an unknown category. [ProductManagementMenuTest.java](../refactored/src/test/java/features/console/menu/ProductManagementMenuTest.java) checks unknown IDs, removal and editing a price, a label with spaces and an invalid edit choice. [LoginMenuTest.java](../refactored/src/test/java/features/console/menu/LoginMenuTest.java) and [AuthTest.java](../refactored/src/test/java/features/userAuth/AuthTest.java) check failed logins, letters instead of numbers, the end of input, registration, the admin session and logout. The tests supply scripted scanners through constructors or parameters.
@@ -50,18 +55,20 @@ This log compares the original console application in [originale](../originale) 
 
 **Added** [ProductCategoryDefinition.java](../refactored/src/main/java/features/console/product/ProductCategoryDefinition.java), [ComputerCategoryDefinition.java](../refactored/src/main/java/features/console/product/ComputerCategoryDefinition.java), [CameraCategoryDefinition.java](../refactored/src/main/java/features/console/product/CameraCategoryDefinition.java), [ProductCategoryRegistry.java](../refactored/src/main/java/features/console/product/ProductCategoryRegistry.java) and [ProductCommonData.java](../refactored/src/main/java/features/console/product/ProductCommonData.java).
 
-**Changed** [App.java](../refactored/src/main/java/App.java), the admin and customer menu flows, [FilteredProducts.java](../refactored/src/main/java/features/search/FilteredProducts.java), [Product.java](../refactored/src/main/java/features/productManagement/Product.java), [Computer.java](../refactored/src/main/java/features/productManagement/Computer.java) and [Camera.java](../refactored/src/main/java/features/productManagement/Camera.java). The existing [SearchProduct.java](../refactored/src/main/java/features/search/SearchProduct.java) still handles name search.
+**Changed** [App.java](../refactored/src/main/java/App.java), the admin and customer menu flows, [FilteredProducts.java](../refactored/src/main/java/features/search/FilteredProducts.java), [Product.java](../refactored/src/main/java/features/productManagement/Product.java), [Computer.java](../refactored/src/main/java/features/productManagement/Computer.java) and [Camera.java](../refactored/src/main/java/features/productManagement/Camera.java). [SearchProduct.java](../refactored/src/main/java/features/search/SearchProduct.java) handles name search.
 
 | Before | Principle or smell | After |
 | --- | --- | --- |
 | The admin creation branch, customer filter choices and concrete-type checks in `FilteredProducts` each encoded the supported categories. | **OCP**, **DRY** and shotgun surgery | `App` registers the console category definitions once. The admin screen uses them for creation, the customer screen reads their filter options, and `FilteredProducts.byCategory(...)` compares category codes. |
-| Reading a category through `productCategory()` also printed to the console. | Hidden side effect and the Principle of Least Astonishment (**POLA**) | `categoryCode()` returns the code without printing. Category filtering uses the query. The older display path still calls `productCategory()`. |
+| Reading a category through `productCategory()` also printed to the console. | Hidden side effect and the Principle of Least Astonishment (**POLA**) | `categoryCode()` returns the code and `productCategory()` the name; neither prints. Category filtering uses the code. |
+| Products were listed with `productInfo()`, which printed straight to the console between dashed lines. The list had no numbers although customers choose by number, no IDs although admins remove and modify by ID, and never showed a camera's brand and lens or a computer's parts. | **POLA** and polymorphism | `Product.details()` returns the lines as text and each category adds its own through `categoryDetails()`. [ProductView.java](../refactored/src/main/java/features/console/ProductView.java) boxes each product: numbered for customers, with its ID for admins. |
+| Search matched only the full label and returned one product, so "asus" found nothing. | Usability defect | `SearchProduct.search(...)` returns every product whose label contains the text, ignoring case. The matches are listed numbered, like the full list. |
 | Common fields for product creation were passed as separate arguments alongside each category's specific fields. | Long parameter list | `ProductCommonData` groups the label, description, discount, quantity and price at the creation boundary. Definitions read the remaining fields for each category. |
 | Filter numbers and category codes could diverge across screens when a category was added. | Information hiding and duplicated configuration | The registry stores a copy of the ordered list, validates codes and option numbers, and reserves 3 and 4 for price and rating. The existing categories keep their options. |
 
-**Verification.** [ProductCategoryDefinitionTest.java](../refactored/src/test/java/features/console/product/ProductCategoryDefinitionTest.java) checks the fields created for computers and cameras. [ProductCategoryRegistryTest.java](../refactored/src/test/java/features/console/product/ProductCategoryRegistryTest.java) checks lookup, ordering, duplicate registration, reserved options and immutability of the list. [FilteredProductsTest.java](../refactored/src/test/java/features/search/FilteredProductsTest.java) checks category matching and inclusive price and rating bounds.
+**Verification.** [ProductDetailsTest.java](../refactored/src/test/java/features/productManagement/ProductDetailsTest.java) checks each category's lines, the discounted price, the rating line and that reading details prints nothing. [ProductCategoryDefinitionTest.java](../refactored/src/test/java/features/console/product/ProductCategoryDefinitionTest.java) checks the fields created for computers and cameras. [ProductCategoryRegistryTest.java](../refactored/src/test/java/features/console/product/ProductCategoryRegistryTest.java) checks lookup, ordering, duplicate registration, reserved options and immutability of the list. [SearchProductTest.java](../refactored/src/test/java/features/search/SearchProductTest.java) checks partial and case-insensitive matches and an empty result. [FilteredProductsTest.java](../refactored/src/test/java/features/search/FilteredProductsTest.java) checks category matching and inclusive price and rating bounds.
 
-**Adding a category.** The registry test registers a test-only `PHONE` category and filters by it. A real category needs its product class and category definition, registered once in `App`. The creation and filter menus then offer it without changes.
+**Adding a category.** The registry test registers a test-only `PHONE` category and filters by it. A real category needs its product class, with its `categoryDetails()`, and its category definition, registered once in `App`. The creation and filter menus then offer it without changes.
 
 ## Checkout stock validation
 
@@ -165,23 +172,23 @@ The inventory fix was already in place when this step began. Checkout checked al
 
 | Measure | `originale` | `refactored` |
 | --- | ---: | ---: |
-| Classes | 20 | 36 |
-| Methods | 111 | 176 |
-| Total WMC | 278 | 362 |
-| Average CC per method | 2.50 | 2.06 |
+| Classes | 20 | 40 |
+| Methods | 111 | 195 |
+| Total WMC | 278 | 400 |
+| Average CC per method | 2.50 | 2.05 |
 | Highest CC | 16 (`Customer.customerShoppingPage`) | 9 (`ProductCategoryRegistry` constructor) |
 | Methods above the warning level (CC > 10) | 2 | 0 |
 
 | Class before | WMC (methods) | Classes after | WMC (methods) |
 | --- | ---: | --- | ---: |
-| `Customer` | 72 (14) | `Customer`, `CustomerMenu`, `CartMenu` | 7 (5), 69 (17), 12 (6) |
-| `Admin` | 31 (6) | `Admin`, `AdminMenu`, `UserModerationMenu`, `ProductManagementMenu` | 1 (1), 13 (4), 8 (3), 25 (8) |
-| `Product` | 26 (18), highest CC 7 | `Product` | 20 (17), highest CC 3 |
+| `Customer` | 72 (14) | `Customer`, `CustomerMenu`, `CartMenu` | 7 (5), 69 (17), 15 (7) |
+| `Admin` | 31 (6) | `Admin`, `AdminMenu`, `UserModerationMenu`, `ProductManagementMenu` | 1 (1), 13 (4), 13 (5), 24 (8) |
+| `Product` | 26 (18), highest CC 7 | `Product` | 24 (19), highest CC 3 |
 | `FilteredProducts` | 14 (1) | `FilteredProducts` | 11 (3) |
 | `PaymentCheckout` | 7 (2) | `PaymentCheckout`, `CheckoutService` | 5 (1), 7 (2) |
-| `App` | 5 (1) | `App`, `LoginMenu` | 1 (1), 10 (4) |
+| `App` | 5 (1) | `App`, `LoginMenu` | 2 (1), 10 (4) |
 
-**Reading.** Total WMC grows because the refactored code adds checks (stock, quantities, unknown IDs, empty input) and new classes (discount strategies, menus, `OrderLine`). The complexity of each method falls, and no method passes the warning level. The domain classes are now small: `Customer` went from 72 to 7 and `Admin` from 31 to 1, because the console flow moved into the menus. `CustomerMenu` is now the largest class and is listed under remaining work.
+**Reading.** Total WMC grows because the refactored code adds checks (stock, quantities, unknown IDs, empty input) and new classes (discount strategies, menus, `OrderLine`, `ConsoleBox`, `ProductView`, the password readers). The complexity of each method falls, and no method passes the warning level. The domain classes are now small: `Customer` went from 72 to 7 and `Admin` from 31 to 1, because the console flow moved into the menus. `CustomerMenu` is now the largest class and is listed under remaining work.
 
 **Change made during measurement.** `CustomerMenu.showShoppingPage` was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
 
@@ -193,13 +200,12 @@ The inventory fix was already in place when this step began. Checkout checked al
 | Size of `CustomerMenu` | WMC 69 over 17 methods: shopping page, cart, ratings, order history and account settings. | **SRP**, extract class. Move the shopping page and the ratings prompts into their own menu. |
 | Roles in `LoginMenu` | Session dispatch assumes admin or customer. | Extensibility. Give role dispatch an explicit mapping when another role is required. |
 | Lookups in `Collection<T>` | The collection exposes its mutable list and contains casts specific to users and products. Missing IDs are now handled by the menus. | Information hiding and cohesion. Put typed lookups behind named operations. |
-| Display in `User`, `Product`, `CartProduct` and `Collection.listCollection()` | Several `toString()` methods print directly and return an empty string. User display currently includes the password. | POLA and information hiding. Move formatted output and its callers together, and define user-facing account display fields explicitly. |
 
 ## Verified test baseline
 
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 137 | 137 | 0 | 0 | 0 |
+| `refactored` | 163 | 163 | 0 | 0 | 0 |
 
-The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the login prompt fix and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
+The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the display changes and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.

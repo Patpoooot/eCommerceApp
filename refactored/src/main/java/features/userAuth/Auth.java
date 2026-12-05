@@ -1,6 +1,7 @@
 package features.userAuth;
 
 import features.utilityClasses.Collection;
+import features.utilityClasses.PasswordInput;
 
 import java.util.Scanner;
 
@@ -44,19 +45,18 @@ public class Auth {
         return true;
     }
 
-    private static int createUser(Collection<User> users, String userType, Scanner sc) {
+    private static int createUser(Collection<User> users, String userType, Scanner sc,
+            PasswordInput passwords) {
         System.out.println("Enter username: ");
         String userName = sc.nextLine();
 
         if (isUsernameUnique(users, userName)) {
             System.out.println("Enter password: ");
-            String password = sc.nextLine();
+            String password = passwords.read();
 
             User newUser = null;
             if (userType.equals("Admin")) {
-                System.out.println("Enter working category: ");
-                String category = sc.nextLine();
-                newUser = new Admin(userName, password, 1, category);
+                newUser = new Admin(userName, password, 1);
             } else if (userType.equals("Customer")) {
                 newUser = new Customer(userName, password, 0);
             }
@@ -71,11 +71,12 @@ public class Auth {
     }
 
     // Never close this scanner: it would close the keyboard for the whole app.
-    public static int authMenu(Collection<User> users, Scanner sc) {
+    public static int authMenu(Collection<User> users, Scanner sc, PasswordInput passwords) {
         boolean isValidChoice = false;
         int choice = -1;
 
         while (!isValidChoice) {
+            System.out.println();
             System.out.println(
                     "Type '1' if you wish to Make a new account\nType '2' if you wish to LogIn to an existing account ");
             choice = sc.nextInt();
@@ -96,13 +97,13 @@ public class Auth {
                     }
 
                     String userType = (accountTypeChoice == 1) ? "Admin" : "Customer";
-                    return createUser(users, userType, sc);
+                    return createUser(users, userType, sc, passwords);
 
                 case 2:
                     System.out.println("Enter username: ");
                     String userName = sc.nextLine();
                     System.out.println("Enter password: ");
-                    String password = sc.nextLine();
+                    String password = passwords.read();
                     isValidChoice = true;
                     return findUser(users, userName, password);
 

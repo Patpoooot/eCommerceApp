@@ -139,5 +139,10 @@ class ProductCategoryRegistryTest {
         public String productCategory() {
             return code;
         }
+
+        @Override
+        protected List<String> categoryDetails() {
+            return List.of();
+        }
     }
 }

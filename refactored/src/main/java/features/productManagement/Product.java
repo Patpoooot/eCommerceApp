@@ -1,5 +1,9 @@
 package features.productManagement;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import features.userRating.Rating;
 import features.utilityClasses.Collection;
 
@@ -105,24 +109,41 @@ public abstract class Product {
 
     public abstract String categoryCode();
 
-    public void productInfo() {
-        System.out.println("Name : " + productLabel);
-        System.out.println("Item description : " + productDesc);
-        System.out.println("Quantity in stock : " + productQuantity);
+    protected abstract List<String> categoryDetails();
 
-        if (productDiscountPercent != 0) {
-            System.out.println("Discount percentage : " + productDiscountPercent);
-            System.out.println("Original price: " + productPrice);
-            System.out.println("Price after reduction : " + (productPrice * (1 - productDiscountPercent / 100)));
-        } else {
-            System.out.println("Price : " + productPrice);
-        }
-
+    public List<String> details() {
+        List<String> rows = new ArrayList<>();
+        rows.add("Category: " + productCategory());
+        rows.add("Description: " + productDesc);
+        rows.addAll(categoryDetails());
+        rows.add("In stock: " + productQuantity);
+        rows.add(priceText());
+        rows.add(ratingText());
+        return rows;
     }
 
+    // Locale.ROOT keeps the decimal point even on systems that use a comma.
+    private String priceText() {
+        if (productDiscountPercent == 0) {
+            return String.format(Locale.ROOT, "Price: $%.2f", productPrice);
+        }
+        float discounted = productPrice * (1 - productDiscountPercent / 100);
+        return String.format(Locale.ROOT, "Price: $%.2f (%d%% off $%.2f)", discounted,
+                Math.round(productDiscountPercent), productPrice);
+    }
+
+    private String ratingText() {
+        int count = customersRatings.getCollection().size();
+        if (count == 0) {
+            return "Rating: not rated yet";
+        }
+        return String.format(Locale.ROOT, "Rating: %.1f of 4 (%d %s)", averageOfStars, count,
+                count == 1 ? "rating" : "ratings");
+    }
+
+    @Override
     public String toString() {
-        productInfo();
-        return "";
+        return productLabel;
     }
 
 }

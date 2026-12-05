@@ -36,7 +36,8 @@ class LoginMenuTest {
     }
 
     private LoginMenu menuWithInput(String input) {
-        return new LoginMenu(users, new Collection<Product>(), categories, new Scanner(input));
+        Scanner sc = new Scanner(input);
+        return new LoginMenu(users, new Collection<Product>(), categories, sc, () -> sc.nextLine());
     }
 
     @Test
@@ -63,10 +64,10 @@ class LoginMenuTest {
 
     @Test
     void adminLoginOpensTheAdminMenu() {
-        users.addCollectable(new Admin("omar", "secret", 1, "Computers"));
+        users.addCollectable(new Admin("omar", "secret", 1));
 
-        // Log in as omar, open dashboard, moderation, ban amina, then log out.
-        menuWithInput("2\nomar\nsecret\n1\n1\n2\n" + amina.getUserID() + "\n2\n").run();
+        // Log in as omar, open dashboard, moderation, ban amina, go back, then log out.
+        menuWithInput("2\nomar\nsecret\n1\n1\n2\n" + amina.getUserID() + "\n3\n2\n").run();
 
         assertFalse(users.getCollection().contains(amina));
     }

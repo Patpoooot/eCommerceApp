@@ -20,13 +20,6 @@ public class Collection<T> {
         items.remove(item);
     }
 
-    public void listCollection() {
-        for (T collectable : items) {
-            collectable.toString();
-            System.out.println("-----------------------------");
-        }
-    }
-
     public int findUserById(int ID) { // -1 when no user has this ID; callers must check it
         int i = 0;
         for (T user : items) {

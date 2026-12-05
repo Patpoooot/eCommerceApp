@@ -24,32 +24,29 @@ public class Rating {
         return numberOfStars;
     }
 
-    public void ratingMention() {
+    public String getUserFeedback() {
+        return userFeedback;
+    }
+
+    public String getAuthorName() {
+        return associatedCustomer.getUserName();
+    }
+
+    public String starsText() {
         switch (numberOfStars) {
             case 1:
-                System.out.println(numberOfStars + " star(s) (very insatisfied)");
-                break;
+                return "1 star (very dissatisfied)";
             case 2:
-                System.out.println(numberOfStars + " star(s) (insatisfied)");
-                break;
+                return "2 stars (dissatisfied)";
             case 3:
-                System.out.println(numberOfStars + " star(s) (satisfied)");
-                break;
-            case 4:
-                System.out.println(numberOfStars + " star(s) (very satisfied)");
+                return "3 stars (satisfied)";
             default:
-                break;
+                return "4 stars (very satisfied)";
         }
     }
 
+    @Override
     public String toString() {
-        System.out.println("&_______________________________&");
-        System.out.println(associatedCustomer.getUserName());
-        ratingMention();
-        System.out.println("-----------------------");
-        System.out.println(userFeedback);
-        System.out.println("-----------------------");
-
-        return "";
+        return getAuthorName() + ": " + starsText() + ", " + userFeedback;
     }
 }

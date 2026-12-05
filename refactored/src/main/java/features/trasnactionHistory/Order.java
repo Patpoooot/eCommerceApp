@@ -32,6 +32,18 @@ public class Order {
         return lines;
     }
 
+    public int getOrderID() {
+        return orderID;
+    }
+
+    public String getOrderUsername() {
+        return orderUsername;
+    }
+
+    public float getOrderAmount() {
+        return orderAmount;
+    }
+
     @Override
     public String toString() {
         StringBuilder orderDetails = new StringBuilder();

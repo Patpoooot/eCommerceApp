@@ -37,7 +37,8 @@ public class AdminMenu {
     }
 
     private int adminLoggedInWelcome() {
-        System.out.println("Welcome back Admin " + admin.getUserName() + " " + admin.getUserID());
+        System.out.println();
+        System.out.println("Welcome back Admin " + admin.getUserName());
         while (true) {
             System.out.println("1) Access your dashboard");
             System.out.println("2) Log out");
@@ -45,12 +46,13 @@ public class AdminMenu {
             if (choice == 1 || choice == 2) {
                 return choice;
             }
-            System.out.println("invalid choice");
+            System.out.println("Invalid choice.");
         }
     }
 
     private int adminDashBoardWelcome() {
-        System.out.println("Admin " + admin.getUserID() + " Dashboard section");
+        System.out.println();
+        System.out.println("Admin dashboard");
         while (true) {
             System.out.println("1) Access the moderation section");
             System.out.println("2) Access the product management section");
@@ -58,7 +60,7 @@ public class AdminMenu {
             if (choice == 1 || choice == 2) {
                 return choice;
             }
-            System.out.println("invalid choice");
+            System.out.println("Invalid choice.");
         }
     }
 }
