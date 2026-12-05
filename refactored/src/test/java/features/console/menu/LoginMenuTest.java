@@ -11,6 +11,7 @@ import features.console.product.ComputerCategoryDefinition;
 import features.console.product.ProductCategoryRegistry;
 import features.productManagement.Product;
 import features.userAuth.Admin;
+import features.userAuth.Auth;
 import features.userAuth.Customer;
 import features.userAuth.User;
 import features.utilityClasses.Collection;
@@ -38,6 +39,46 @@ class LoginMenuTest {
     private LoginMenu menuWithInput(String input) {
         Scanner sc = new Scanner(input);
         return new LoginMenu(users, new Collection<Product>(), categories, sc, () -> sc.nextLine());
+    }
+
+    @Test
+    void loginReadsTheGivenInput() {
+        assertSame(amina, menuWithInput("2\namina\nsecret\n").authMenu().orElseThrow());
+    }
+
+    @Test
+    void registrationReadsTheGivenInput() {
+        User created = menuWithInput("1\n2\nsara\npw\n").authMenu().orElseThrow();
+
+        assertEquals("sara", created.getUserName());
+        assertSame(created, Auth.findUser(users, "sara", "pw").user());
+    }
+
+    @Test
+    void loginTakesThePasswordFromThePasswordInput() {
+        LoginMenu menu = new LoginMenu(users, new Collection<>(), categories,
+                new Scanner("2\namina\n"), () -> "secret");
+
+        assertSame(amina, menu.authMenu().orElseThrow());
+    }
+
+    @Test
+    void registrationTakesThePasswordFromThePasswordInput() {
+        LoginMenu menu = new LoginMenu(users, new Collection<>(), categories,
+                new Scanner("1\n2\nsara\n"), () -> "hidden");
+
+        User created = menu.authMenu().orElseThrow();
+
+        assertSame(created, Auth.findUser(users, "sara", "hidden").user());
+    }
+
+    @Test
+    void registrationRejectsATakenUsernameBeforeReadingAPassword() {
+        LoginMenu menu = new LoginMenu(users, new Collection<>(), categories,
+                new Scanner("1\n2\namina\n"), () -> fail("Registration should skip the password prompt"));
+
+        assertTrue(menu.authMenu().isEmpty());
+        assertEquals(1, users.getCollection().size());
     }
 
     @Test

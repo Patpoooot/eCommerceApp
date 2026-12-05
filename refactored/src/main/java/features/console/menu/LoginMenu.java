@@ -2,6 +2,7 @@ package features.console.menu;
 
 import java.util.InputMismatchException;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.Scanner;
 
 import features.console.product.ProductCategoryRegistry;
@@ -32,13 +33,12 @@ public class LoginMenu {
     public void run() {
         while (true) {
             try {
-                int userIndex = Auth.authMenu(users, input, passwords);
-                // Auth has already said why: unknown username, wrong password or taken username.
-                if (userIndex == -1) {
+                Optional<User> user = authMenu();
+                if (user.isEmpty()) {
                     System.out.println("Returning to the login menu.");
                     continue;
                 }
-                openSession(users.getCollection().get(userIndex));
+                openSession(user.orElseThrow());
             } catch (InputMismatchException e) {
                 System.out.println("Please type a number. Returning to the login menu.");
                 skipRestOfLine();
@@ -47,6 +47,73 @@ public class LoginMenu {
                 return;
             }
         }
+    }
+
+    Optional<User> authMenu() {
+        while (true) {
+            System.out.println();
+            System.out.println("Type '1' if you wish to Make a new account\n"
+                    + "Type '2' if you wish to LogIn to an existing account ");
+            switch (readChoice()) {
+                case 1:
+                    return register();
+                case 2:
+                    return logIn();
+                default:
+                    System.out.println("Invalid choice. Please choose again.");
+            }
+        }
+    }
+
+    private Optional<User> register() {
+        int accountType;
+        while (true) {
+            System.out.println("Type '1' if you wish to make an admin account\n"
+                    + "Type '2' if you wish to make a customer account ");
+            accountType = readChoice();
+            if (accountType == 1 || accountType == 2) {
+                break;
+            }
+            System.out.println("Invalid choice. Try again");
+        }
+
+        System.out.println("Enter username: ");
+        String username = input.nextLine();
+        if (!Auth.isUsernameUnique(users, username)) {
+            System.out.println("Username already exists. Please choose a different username.");
+            return Optional.empty();
+        }
+
+        System.out.println("Enter password: ");
+        Optional<User> created = Auth.createUser(users, accountType == 1, username, passwords.read());
+        if (created.isPresent()) {
+            System.out.println("Account made successfully, you will be logged in");
+        }
+        return created;
+    }
+
+    private Optional<User> logIn() {
+        System.out.println("Enter username: ");
+        String username = input.nextLine();
+        System.out.println("Enter password: ");
+        Auth.LoginResult result = Auth.findUser(users, username, passwords.read());
+        return switch (result.status()) {
+            case SUCCESS -> Optional.of(result.user());
+            case UNKNOWN_USERNAME -> {
+                System.out.println("Account with such username doesn't exist");
+                yield Optional.empty();
+            }
+            case INCORRECT_PASSWORD -> {
+                System.out.println("Incorrect password");
+                yield Optional.empty();
+            }
+        };
+    }
+
+    private int readChoice() {
+        int choice = input.nextInt();
+        input.nextLine();
+        return choice;
     }
 
     private void openSession(User user) {
