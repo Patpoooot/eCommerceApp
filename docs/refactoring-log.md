@@ -11,8 +11,6 @@ This log compares the original console application in [originale](../originale) 
 | Added the [originale test suite](../originale/src/test/java), including [TestInput.java](../originale/src/test/java/support/TestInput.java). | There was no repeatable baseline for the cart, checkout or missing-input scenarios. Legacy scanners created inside application classes made scripted input awkward. | The suite checks authentication, administration, cart pricing, search and filters, ratings, promotions, payment, orders and collection utilities. The helper temporarily replaces a scanner and restores it after a test. |
 | Added [the Java CI workflow](../.github/workflows/ci.yml). | Build verification depended on running Maven locally. | Pushes and pull requests trigger `mvn --batch-mode clean verify` in `refactored` on Java 17 and upload the resulting JAR as a build artifact. |
 
-**Course connection.** The testing lecture's unit tests, boundary cases and test doubles inform the baseline. Maven and CI provide repeatable verification. The original suite records expected behavior for several known defects, so its failures are useful evidence.
-
 ## Cart pricing and quantity rules
 
 **Changed** [Cart.java](../refactored/src/main/java/features/shoppingCart/Cart.java) and [CartProduct.java](../refactored/src/main/java/features/shoppingCart/CartProduct.java). **Added** [DiscountStrategy.java](../refactored/src/main/java/features/promotions/DiscountStrategy.java), [NoDiscount.java](../refactored/src/main/java/features/promotions/NoDiscount.java) and [PercentageDiscount.java](../refactored/src/main/java/features/promotions/PercentageDiscount.java). Commits `a2c9b25`, `5b74804`, `073661f` and `6ab2580` capture the initial corrections, and `748cceb` the consistent totals and discounts.
@@ -25,7 +23,7 @@ This log compares the original console application in [originale](../originale) 
 | A wrong line total could leave money in an empty cart after removal. | Inconsistent derived state | The corrected line calculations agree with the cart in the repeated-addition scenario. Removing the last entry or clearing the cart sets the total to zero. |
 | The cart and each line stored a total and changed it with `+=` and `-=`. The two could disagree. | **DRY** and inconsistent derived state | `Cart` calculates the subtotal and the total from its lines each time. A line keeps the discounted unit price from the moment it entered the cart. |
 | A discount overwrote the stored total, so adding or removing items afterwards gave a wrong total. A second discount was multiplied into the first. | **Strategy** and **OCP** | `Cart` is the Strategy context: `getTotalPrice()` applies the current `DiscountStrategy` to the subtotal. A new discount is kept only if it is better. Clearing the cart removes the discount. A new kind of promotion is a new class. |
-| A 0% roll said "not better than your current discount", even with no discount. 15% was shown as "15.000001%". | **POLA** | `Customer.applyDiscount()` returns the message for the menu to print: "No discount this time." for 0%, and whole percents. |
+| A 0% roll compared the offer with an existing discount even when the cart had none. A 15% discount appeared as "15.000001%". | **POLA** | `Customer.applyDiscount()` returns "No discount this time." for a 0% roll and formats discount rates as whole percentages for display. |
 | The shopping menu checked stock with its own rule before the cart checked again. | **DRY** | `Cart.validateAddition(...)` is the only rule. The menu calls it before asking for confirmation, so a rejected addition is never confirmed. |
 
 **Verification.** [CartProductTest.java](../refactored/src/test/java/features/shoppingCart/CartProductTest.java) checks quantity and line-price boundaries. [CartTest.java](../refactored/src/test/java/features/shoppingCart/CartTest.java) checks cumulative stock, cart totals, exact-stock additions, state preservation after invalid operations, and the discount kept through later edits. [DiscountStrategyTest.java](../refactored/src/test/java/features/promotions/DiscountStrategyTest.java) checks each rate, including 0 and 1, and rejects rates outside that range. [CustomerTest.java](../refactored/src/test/java/features/userAuth/CustomerTest.java) checks the discount messages.
@@ -46,8 +44,6 @@ This log compares the original console application in [originale](../originale) 
 | Banning a user, or removing or modifying a product, with an unknown ID called `get(-1)` and crashed. | Correctness, validate before acting | `UserModerationMenu` and `ProductManagementMenu` look the ID up first. An unknown ID prints "Nothing was changed." and leaves the lists as they were. |
 
 **Verification.** [CartMenuTest.java](../refactored/src/test/java/features/console/menu/CartMenuTest.java) checks invalid removal, unknown cart item numbers and a zero total after removing the last item. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks remaining stock, exact limits, cancellation, account settings, navigation and rating from the order history. [AdminMenuTest.java](../refactored/src/test/java/features/console/menu/AdminMenuTest.java) checks the return to Welcome and the repeated product-management options after an unknown category. [ProductManagementMenuTest.java](../refactored/src/test/java/features/console/menu/ProductManagementMenuTest.java) checks unknown IDs, removal and editing a price, a label with spaces and an invalid edit choice. [LoginMenuTest.java](../refactored/src/test/java/features/console/menu/LoginMenuTest.java) and [AuthTest.java](../refactored/src/test/java/features/userAuth/AuthTest.java) check failed logins, letters instead of numbers, the end of input, registration, the admin session and logout. The tests supply scripted scanners through constructors or parameters.
-
-**Course connection.** Lab 5's invoice exercise separates responsibilities by their reasons to change. Here, changing the wording of a cart action affects the console menu, while changing a quantity rule affects `Cart`. `Admin`, `Customer`, `User` and `Product` no longer own console flow; `Auth` still does, as recorded under remaining work.
 
 ## Product creation, search and filtering
 
@@ -111,15 +107,32 @@ The inventory fix was already in place when this step began. Checkout checked al
 - **Incomplete card details.** The parameterized test leaves the card number, expiration date or CVV empty. Each case returns refusal before the credit check runs.
 - **Customer menu flow.** A scripted checkout with an empty card number returns to the cart menu and preserves purchase state.
 
-**Course connection.** The gateway applies Lab 5's dependency inversion exercise to checkout. The fake gateways and injected credit decision apply the testing lecture's test-double technique.
+## Extracting the checkout service (SRP and Facade)
 
-## Extracting the checkout service (SRP)
+### Files added
 
-Previously, changing the confirmation prompt or changing when inventory was deducted both required editing `PaymentCheckout.paymentMenu()`. We applied **Extract Class** to address these two reasons to change. [PaymentCheckout.java](../refactored/src/main/java/features/orderProcessing/PaymentCheckout.java) asks for confirmation and displays the outcome. [CheckoutService.java](../refactored/src/main/java/features/orderProcessing/CheckoutService.java) validates stock, requests payment, records the purchase and clears the cart on approval.
+| File | Purpose |
+| --- | --- |
+| [CheckoutService.java](../refactored/src/main/java/features/orderProcessing/CheckoutService.java) | Provides the checkout operation and returns its outcome to the caller. |
 
-For example, when the second product is unavailable, the service returns `INSUFFICIENT_STOCK` and its label before calling the gateway. The menu uses that label in the existing message. Three service tests exercise the purchase decisions directly. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) exercises the console flow from checkout confirmation through refusal and back to the cart.
+### Files changed
 
-An empty cart used to ask for card details, then the credit check always declined a payment of 0. The service now returns `EMPTY_CART` before any payment, and the menu says the cart is empty.
+| File | Change |
+| --- | --- |
+| [PaymentCheckout.java](../refactored/src/main/java/features/orderProcessing/PaymentCheckout.java) | Asks for confirmation, calls the service and displays a message based on the result. |
+| [CheckoutServiceTest.java](../refactored/src/test/java/features/orderProcessing/CheckoutServiceTest.java) | The former `PaymentCheckoutTest` now exercises purchase decisions through the service. |
+
+### Smells, principles and corrections
+
+| Before | Principle or pattern | After |
+| --- | --- | --- |
+| Changing the confirmation prompt or the purchase rules required editing `PaymentCheckout.paymentMenu()`. | **SRP** and **Extract Class** | The menu owns the console interaction. The service owns the purchase rules. |
+| The menu coordinated stock checks, payment, inventory updates and order recording. | **Facade** | The menu calls `checkout(cart, customer)` once. The service validates all cart entries, requests payment and, on approval, deducts stock, records the order and clears the cart. |
+
+### Verification
+
+- **Service outcomes.** An empty cart returns `EMPTY_CART` before payment. If the second product is unavailable, the service returns `INSUFFICIENT_STOCK` with its label and preserves both stock quantities. A declined payment preserves the cart and history. An approved payment records one order and clears the cart.
+- **Menu behavior.** The console tests check that an empty cart skips the card prompts and that a missing card number returns the customer to the cart with the purchase state preserved. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java)
 
 ## Order history
 
