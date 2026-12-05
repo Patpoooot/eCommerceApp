@@ -42,6 +42,22 @@ class CustomerMenuTest {
         return new CustomerMenu(customer, cart, sc, () -> sc.nextLine());
     }
 
+    private ShoppingMenu shoppingMenuWithInput(String input) {
+        Scanner sc = new Scanner(input);
+        return new ShoppingMenu(cart, sc, new RatingMenu(customer, sc));
+    }
+
+    @Test
+    void navigationLetsCustomerViewRatingsThenAddToCart() {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+        String output = outputOf(() -> menuWithInput("1\n3\n1\n-1\n1\n1\n2\nyes\n4\n")
+                .showNavigation(usersWithOmar(), products, categories));
+
+        assertTrue(output.contains("Ratings for Canon"));
+        assertEquals(2, cart.items().get(0).getQuantityInCart());
+    }
+
     // 2 = change password; the scanner has no password line, so it must come from the password input.
     @Test
     void newPasswordIsTakenFromThePasswordInput() {
@@ -229,7 +245,7 @@ class CustomerMenuTest {
     void additionAboveRemainingStockIsReportedAndCartIsUnchanged() {
         cart.addToCart(camera, 6);
         // Add a product, product 1, quantity 6, confirm: 6 + 6 exceeds stock of 10.
-        CustomerMenu menu = menuWithInput("1\n1\n6\nyes\n");
+        ShoppingMenu menu = shoppingMenuWithInput("1\n1\n6\nyes\n");
 
         int choice = menu.addToCartInterface(products);
 
@@ -240,7 +256,7 @@ class CustomerMenuTest {
 
     @Test
     void zeroQuantityIsReportedAndNothingIsAdded() {
-        CustomerMenu menu = menuWithInput("1\n1\n0\nyes\n");
+        ShoppingMenu menu = shoppingMenuWithInput("1\n1\n0\nyes\n");
 
         menu.addToCartInterface(products);
 
@@ -251,7 +267,7 @@ class CustomerMenuTest {
     void additionUpToRemainingStockIsAdded() {
         // Boundary: 6 + 4 fills the stock of 10 exactly.
         cart.addToCart(camera, 6);
-        CustomerMenu menu = menuWithInput("1\n1\n4\nyes\n");
+        ShoppingMenu menu = shoppingMenuWithInput("1\n1\n4\nyes\n");
 
         menu.addToCartInterface(products);
 
@@ -261,7 +277,7 @@ class CustomerMenuTest {
 
     @Test
     void answeringNoAddsNothing() {
-        CustomerMenu menu = menuWithInput("1\n1\n2\nno\n");
+        ShoppingMenu menu = shoppingMenuWithInput("1\n1\n2\nno\n");
 
         menu.addToCartInterface(products);
 
@@ -295,7 +311,7 @@ class CustomerMenuTest {
     void additionThatCannotSucceedIsRejectedBeforeConfirmation() {
         cart.addToCart(camera, 6);
         // No confirmation in the input: the menu must reject 6 + 6 before asking for one.
-        CustomerMenu menu = menuWithInput("1\n1\n6\n");
+        ShoppingMenu menu = shoppingMenuWithInput("1\n1\n6\n");
 
         menu.addToCartInterface(products);
 
