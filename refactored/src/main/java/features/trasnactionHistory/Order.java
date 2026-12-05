@@ -21,7 +21,7 @@ public class Order {
 
         List<OrderLine> copiedLines = new ArrayList<>();
         for (CartProduct item : cartContent) {
-            Product product = item.getAssosiatedProduct();
+            Product product = item.getAssociatedProduct();
             copiedLines.add(new OrderLine(product.getProductID(), product.getProductLabel(),
                     item.getUnitPrice(), item.getQuantityInCart()));
         }

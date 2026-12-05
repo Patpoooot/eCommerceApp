@@ -4,23 +4,23 @@ import features.productManagement.Product;
 import features.utilityClasses.Collection;
 
 public class CartProduct {
-    private Product assosiatedProduct;
+    private Product associatedProduct;
     private int quantityInCart;
     // Captured when the item enters the cart: later catalogue price changes don't apply.
     private final float unitPrice;
 
     //Constructor
-    public CartProduct(Product assosiatedProduct, int quantityInCart) {
+    public CartProduct(Product associatedProduct, int quantityInCart) {
         // Keep zero allowed, as expected by the existing constructor test.
         if (quantityInCart < 0) {
             throw new IllegalArgumentException(
                     "Quantity in cart cannot be negative.");
         }
 
-        this.assosiatedProduct = assosiatedProduct;
+        this.associatedProduct = associatedProduct;
         this.quantityInCart = quantityInCart;
-        this.unitPrice = assosiatedProduct.getProductPrice()
-                * (1 - assosiatedProduct.getProductDiscountPercent() / 100);
+        this.unitPrice = associatedProduct.getProductPrice()
+                * (1 - associatedProduct.getProductDiscountPercent() / 100);
     }
 
     //getters
@@ -36,8 +36,8 @@ public class CartProduct {
         return quantityInCart;
     }
 
-    public Product getAssosiatedProduct() {
-        return assosiatedProduct;
+    public Product getAssociatedProduct() {
+        return associatedProduct;
     }
 
     //Cart management methods (will be used in the Cart menu)
@@ -75,9 +75,9 @@ public class CartProduct {
     }
 
     public String toString() {
-        System.out.println("Product's name: " + assosiatedProduct.productCategory());
-        System.out.println("Product's name: " + assosiatedProduct.getProductLabel());
-        System.out.println("Price per unit: " + assosiatedProduct.getProductPrice());
+        System.out.println("Product's name: " + associatedProduct.productCategory());
+        System.out.println("Product's name: " + associatedProduct.getProductLabel());
+        System.out.println("Price per unit: " + associatedProduct.getProductPrice());
         System.out.println("Quantity in cart: " + quantityInCart);
         System.out.println("Total price: " + getTotalPrice());
         return "";
