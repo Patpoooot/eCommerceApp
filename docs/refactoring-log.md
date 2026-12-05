@@ -1,6 +1,6 @@
 # Refactoring log
 
-This log compares the original console application in [originale](../originale) with the working implementation in [refactored](../refactored). It records the files added or changed, the design issues and defects addressed, and the evidence for each change. The [roadmap](refactoring-roadmap/README.md) describes the proposed design for later phases.
+This log compares the original console application in [originale](../originale) with the working implementation in [refactored](../refactored). It records the files added or changed, the design issues and defects addressed, and the evidence for each change. [Complexity metrics](#complexity-metrics) compares the two versions, and [remaining work](#remaining-project-smells-and-defects) lists what was left as it is.
 
 ## Maven structure and original test baseline
 
@@ -145,11 +145,38 @@ An empty cart used to ask for card details, then the credit check always decline
 
 **Verification.** [ProductTest.java](../refactored/src/test/java/features/productManagement/ProductTest.java) and [CustomRandomGeneratorTest.java](../refactored/src/test/java/features/utilityClasses/CustomRandomGeneratorTest.java) are the original tests, ported unchanged. Both cases failed before the fix.
 
+## Complexity metrics
+
+**Measured** with the definitions from Lecture 5 (slides 17–18): cyclomatic complexity CC = decision points + 1, counting `if`, `for`, `while`, `case`, `catch`, `&&`, `||` and `?:`; WMC = the sum of CC over a class's methods. The same script counted `src/main/java` in both modules. Three methods were checked by hand: the original `FilteredProducts.filteredProducts` (14), `CustomerMenu.showShoppingPage` (12 before the extraction below) and the `ProductCategoryRegistry` constructor (9).
+
+| Measure | `originale` | `refactored` |
+| --- | ---: | ---: |
+| Classes | 20 | 36 |
+| Methods | 111 | 176 |
+| Total WMC | 278 | 362 |
+| Average CC per method | 2.50 | 2.06 |
+| Highest CC | 16 (`Customer.customerShoppingPage`) | 9 (`ProductCategoryRegistry` constructor) |
+| Methods above the warning level (CC > 10) | 2 | 0 |
+
+| Class before | WMC (methods) | Classes after | WMC (methods) |
+| --- | ---: | --- | ---: |
+| `Customer` | 72 (14) | `Customer`, `CustomerMenu`, `CartMenu` | 7 (5), 69 (17), 12 (6) |
+| `Admin` | 31 (6) | `Admin`, `AdminMenu`, `UserModerationMenu`, `ProductManagementMenu` | 1 (1), 13 (4), 8 (3), 25 (8) |
+| `Product` | 26 (18), highest CC 7 | `Product` | 20 (17), highest CC 3 |
+| `FilteredProducts` | 14 (1) | `FilteredProducts` | 11 (3) |
+| `PaymentCheckout` | 7 (2) | `PaymentCheckout`, `CheckoutService` | 5 (1), 7 (2) |
+| `App` | 5 (1) | `App`, `LoginMenu` | 1 (1), 10 (4) |
+
+**Reading.** Total WMC grows because the refactored code adds checks (stock, quantities, unknown IDs, empty input) and new classes (discount strategies, menus, `OrderLine`). The complexity of each method falls, and no method passes the warning level. The domain classes are now small: `Customer` went from 72 to 7 and `Admin` from 31 to 1, because the console flow moved into the menus. `CustomerMenu` is now the largest class and is listed under remaining work.
+
+**Change made during measurement.** `CustomerMenu.showShoppingPage` was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
+
 ## Remaining project smells and defects
 
 | Area and files | What remains in the current code | Principle or defect and possible correction |
 | --- | --- | --- |
 | Console code in `Auth` | `Auth` in the account package still prints the login and registration prompts. Letters typed inside a customer or admin menu send the user back to the login menu. | **SRP**. Move the prompts into `LoginMenu` and keep the account rules in `Auth`. |
+| Size of `CustomerMenu` | WMC 69 over 17 methods: shopping page, cart, ratings, order history and account settings. | **SRP**, extract class. Move the shopping page and the ratings prompts into their own menu. |
 | Roles in `LoginMenu` | Session dispatch assumes admin or customer. | Extensibility. Give role dispatch an explicit mapping when another role is required. |
 | Lookups in `Collection<T>` | The collection exposes its mutable list and contains casts specific to users and products. Missing IDs are now handled by the menus. | Information hiding and cohesion. Put typed lookups behind named operations. |
 | Display in `User`, `Product`, `CartProduct` and `Collection.listCollection()` | Several `toString()` methods print directly and return an empty string. User display currently includes the password. | POLA and information hiding. Move formatted output and its callers together, and define user-facing account display fields explicitly. |
@@ -159,6 +186,6 @@ An empty cart used to ask for card details, then the credit check always decline
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 135 | 135 | 0 | 0 | 0 |
+| `refactored` | 136 | 136 | 0 | 0 | 0 |
 
-The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the order-line change and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.
+The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the metrics pass and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, order, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.

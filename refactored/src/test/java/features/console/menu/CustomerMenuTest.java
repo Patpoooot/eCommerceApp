@@ -83,6 +83,15 @@ class CustomerMenuTest {
         assertEquals("newpass", customer.getUserPassword());
     }
 
+    // 9 is not a shopping option, so the page asks again; 4 = go back.
+    @Test
+    void shoppingPageAsksAgainAfterAnInvalidChoice() {
+        ProductCategoryRegistry categories = new ProductCategoryRegistry(List.of(
+                new ComputerCategoryDefinition(), new CameraCategoryDefinition()));
+
+        assertEquals(4, menuWithInput("9\n4\n").showShoppingPage(products, categories));
+    }
+
     @Test
     void historyLetsCustomerRateAPurchasedProduct() {
         buyOneCamera();

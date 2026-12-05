@@ -223,28 +223,12 @@ public class CustomerMenu {
         System.out.println(
                 "Welcome to the showroom ,You can choose to search for products or apply filters for auto searching");
 
-        boolean isValidChoice = false;
-        int choice = -1;
-        while (!isValidChoice) {
-
-            System.out.println("1)Search for a specific product: ");
-            System.out.println("2)Apply filters for auto-searching");
-            System.out.println("3) view all products");
-            System.out.println("4) go back");
-            choice = sc.nextInt();
-            sc.nextLine();
-            if (!(choice != 1 && choice != 2 && choice != 3 && choice != 4))
-                isValidChoice = true;
-        }
-        int promptToAddToCart;
-        int promptToviewProductRatings;
+        int choice = readShoppingChoice();
         switch (choice) {
-
             case 3:
                 products.listCollection();
-                promptToviewProductRatings = showProductRatings(products);
-                promptToAddToCart = addToCartInterface(products);
-
+                showProductRatings(products);
+                addToCartInterface(products);
                 break;
             case 1:
                 String searchInput = "";
@@ -255,9 +239,8 @@ public class CustomerMenu {
                     System.out.println("No product(s) found");
                 else {
                     foundProduct.productInfo();
-
-                    promptToviewProductRatings = showProductRatings(foundProduct);
-                    promptToAddToCart = addToCartInterface(foundProduct);
+                    showProductRatings(foundProduct);
+                    addToCartInterface(foundProduct);
                 }
                 break;
             case 2:
@@ -267,20 +250,31 @@ public class CustomerMenu {
                     System.out.println("No product(s) found");
                 else {
                     filteredProducts.listCollection();
-
-                    promptToviewProductRatings = showProductRatings(filteredProducts);
-                    promptToAddToCart = addToCartInterface(filteredProducts);
+                    showProductRatings(filteredProducts);
+                    addToCartInterface(filteredProducts);
                 }
                 break;
             case 4:
                 System.out.println("Going back");
                 break;
-            default:
-                System.out.println("Invalid choice");
-                break;
         }
 
         return choice;
+    }
+
+    // Asks again until the choice is 1 to 4, so the switch above needs no invalid branch.
+    private int readShoppingChoice() {
+        while (true) {
+            System.out.println("1)Search for a specific product: ");
+            System.out.println("2)Apply filters for auto-searching");
+            System.out.println("3) view all products");
+            System.out.println("4) go back");
+            int choice = sc.nextInt();
+            sc.nextLine();
+            if (choice >= 1 && choice <= 4) {
+                return choice;
+            }
+        }
     }
 
     int addToCartInterface(Collection<Product> products) {
