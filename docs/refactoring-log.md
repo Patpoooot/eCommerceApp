@@ -120,6 +120,17 @@ For example, when the second product is unavailable, the service returns `INSUFF
 
 An empty cart used to ask for card details, then the credit check always declined a payment of 0. The service now returns `EMPTY_CART` before any payment, and the menu says the cart is empty.
 
+## Empty-input boundary cases
+
+**Changed** [Product.java](../refactored/src/main/java/features/productManagement/Product.java) and [CustomRandomGenerator.java](../refactored/src/main/java/features/utilityClasses/CustomRandomGenerator.java).
+
+| Before | Defect | After |
+| --- | --- | --- |
+| A product with no ratings divided by zero, so its average became `NaN`. | Missing boundary case | An unrated product keeps an average of 0. |
+| Two empty arrays passed the length check, then failed with an index error. | Missing input validation | Empty arrays are rejected with `IllegalArgumentException` before any access. |
+
+**Verification.** [ProductTest.java](../refactored/src/test/java/features/productManagement/ProductTest.java) and [CustomRandomGeneratorTest.java](../refactored/src/test/java/features/utilityClasses/CustomRandomGeneratorTest.java) are the original tests, ported unchanged. Both cases failed before the fix.
+
 ## Remaining project smells and defects
 
 | Area and files | What remains in the current code | Principle or defect and possible correction |
@@ -127,16 +138,15 @@ An empty cart used to ask for card details, then the credit check always decline
 | Console code in `Product` | `Product` still opens its own scanner for editing. Letters typed inside a customer or admin menu send the user back to the login menu. | **SRP**. Move the editing prompts into `ProductManagementMenu`. |
 | Roles in `LoginMenu` | Session dispatch assumes admin or customer. | Extensibility. Give role dispatch an explicit mapping when another role is required. |
 | Lookups in `Collection<T>` | The collection exposes its mutable list and contains casts specific to users and products. Missing IDs are now handled by the menus. | Information hiding and cohesion. Put typed lookups behind named operations. |
-| Orders and reviews in `Order`, `CartProduct`, `Customer` and `Product` | An order copies cart lines but keeps live product references. Review prompts still work through those references. An average calculated with no ratings can become `NaN`. | Information hiding, the creational lab's shallow-copy issue, **SRP** and a missing boundary case. Capture immutable order-line values, use the product ID for reviews and handle an empty rating list explicitly. |
+| Orders and reviews in `Order`, `CartProduct`, `Customer` and `Product` | An order copies cart lines but keeps live product references. Review prompts still work through those references. | Information hiding, the creational lab's shallow-copy issue and **SRP**. Capture immutable order-line values and use the product ID for reviews. |
 | Display in `User`, `Product`, `CartProduct` and `Collection.listCollection()` | Several `toString()` methods print directly and return an empty string. User display currently includes the password. | POLA and information hiding. Move formatted output and its callers together, and define user-facing account display fields explicitly. |
 | Generic editing in `interfaces/Collectable.java` | `modifyCollectable()` couples product editing to a console prompt. Only `Product` implements it now. | Cohesion and separation of responsibilities. Move product editing into its menu, then remove the interface. |
-| Weighted random selection in `CustomRandomGenerator.java` | Two empty arrays pass the length check, then fail at the first index access. | Input validation. Add an explicit empty-input case and reuse the original regression scenario. |
 
 ## Verified test baseline
 
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 117 | 117 | 0 | 0 | 0 |
+| `refactored` | 125 | 125 | 0 | 0 | 0 |
 
-The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the admin lookup fix and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, discount, menu, login, admin, category, filter, payment and checkout tests. The suites cover different scenarios. 25 of the 27 original failures now have a passing equivalent in `refactored`; the other 2 are still listed under remaining work.
+The original counts are from the baseline Maven run. The refactored counts are from the Java 17 build after the empty-input fixes and include the [smoke test](../refactored/src/test/java/SmokeTest.java), plus cart, discount, menu, login, admin, product, random selection, category, filter, payment and checkout tests. The suites cover different scenarios. All 27 original failures now have a passing equivalent in `refactored`.

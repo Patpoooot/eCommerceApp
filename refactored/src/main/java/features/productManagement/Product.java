@@ -22,6 +22,9 @@ public abstract class Product implements Collectable {
 
     public void calculateAverageOfStars() {
         averageOfStars = 0;
+        if (customersRatings.getCollection().isEmpty()) {
+            return; // an unrated product shows 0 stars, not NaN
+        }
         for (Rating rating : customersRatings.getCollection()) {
             averageOfStars += rating.getNumberOfStars();
         }

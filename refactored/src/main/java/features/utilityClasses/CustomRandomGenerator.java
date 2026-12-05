@@ -8,6 +8,9 @@ public class CustomRandomGenerator {
         if (numbers.length != probabilities.length) {
             throw new IllegalArgumentException("Arrays must have the same length");
         }
+        if (numbers.length == 0) {
+            throw new IllegalArgumentException("Arrays must not be empty");
+        }
 
         float[] cumulativeProbabilities = new float[probabilities.length];
         cumulativeProbabilities[0] = probabilities[0];
