@@ -27,7 +27,7 @@ public class Collection<T> {
         }
     }
 
-    public int findUserById(int ID) { // for simplicity reasons we trust that the admin has entered a valid user ID
+    public int findUserById(int ID) { // -1 when no user has this ID; callers must check it
         int i = 0;
         for (T user : items) {
             if (((User) user).getUserID() == ID)
@@ -37,7 +37,7 @@ public class Collection<T> {
         return -1;//not found
     }
 
-    public int findProductById(int ID) { // for simplicity reasons we trust that the admin has entered a valid user ID
+    public int findProductById(int ID) { // -1 when no product has this ID; callers must check it
         int i = 0;
         for (T product : items) {
             if (((Product) product).getProductID() == ID)

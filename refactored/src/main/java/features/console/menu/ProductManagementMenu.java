@@ -56,16 +56,30 @@ public class ProductManagementMenu {
 
     private void removeSelectedProduct(Collection<Product> products) {
         System.out.println("Type Product's ID to remove");
-        int productId = sc.nextInt();
-        sc.nextLine();
-        products.removeCollectable(products.getCollection().get(products.findProductById(productId)));
+        Product product = readKnownProduct(products);
+        if (product != null) {
+            products.removeCollectable(product);
+        }
     }
 
     private void modifySelectedProduct(Collection<Product> products) {
         System.out.println("Enter product ID to modify");
+        Product product = readKnownProduct(products);
+        if (product != null) {
+            product.modifyCollectable();
+        }
+    }
+
+    // Null means the ID is unknown; the admin has already been told.
+    private Product readKnownProduct(Collection<Product> products) {
         int productId = sc.nextInt();
         sc.nextLine();
-        products.getCollection().get(products.findProductById(productId)).modifyCollectable();
+        int index = products.findProductById(productId);
+        if (index == -1) {
+            System.out.println("No product with this ID. Nothing was changed.");
+            return null;
+        }
+        return products.getCollection().get(index);
     }
 
     private boolean promptForNewProduct(Collection<Product> products) {
