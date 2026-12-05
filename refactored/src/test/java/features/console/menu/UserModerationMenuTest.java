@@ -1,5 +1,8 @@
 package features.console.menu;
 
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.util.Scanner;
 
 import features.userAuth.Admin;
@@ -22,6 +25,26 @@ class UserModerationMenuTest {
         amina = new Customer("amina", "secret", 0);
         users = new Collection<>();
         users.addCollectable(amina);
+    }
+
+    @Test
+    void listingUsersDisplaysAccountDetailsWithoutPasswords() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        PrintStream previousOutput = System.out;
+        try (PrintStream captured = new PrintStream(output, true, StandardCharsets.UTF_8);
+                Scanner input = new Scanner("1\n")) {
+            System.setOut(captured);
+            new UserModerationMenu(admin, input).adminDashBoardModeration(users);
+        } finally {
+            System.setOut(previousOutput);
+        }
+
+        String listing = output.toString(StandardCharsets.UTF_8);
+        assertTrue(listing.contains("ID: " + amina.getUserID()));
+        assertTrue(listing.contains("Username: amina"));
+        assertTrue(listing.contains("Accesslevel: 0"));
+        assertFalse(listing.contains("Password:"));
+        assertFalse(listing.contains(amina.getUserPassword()));
     }
 
     @Test

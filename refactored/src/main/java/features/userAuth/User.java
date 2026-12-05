@@ -49,7 +49,6 @@ public abstract class User {
     public String toString() {
         System.out.println("ID: " + userID);
         System.out.println("Username: " + userName);
-        System.out.println("Password: " + userPassword);
         System.out.println("Accesslevel: " + userAccessLevel);
         return "";
     }
