@@ -76,7 +76,7 @@
 | Before | Principle or defect | After |
 | --- | --- | --- |
 | `PaymentCheckout.simulatePaymentValidation()` called the concrete `Payment` class and the random generator directly. Testing an approval or refusal required controlling these dependencies. | Tight coupling and a violation of the **Dependency Inversion Principle (DIP)** | Checkout depends on the small `PaymentGateway` interface. The menu supplies `Payment` and a test can supply a gateway that always approves or refuses. |
-| The same checkout method checked stock and implemented the random credit decision. Changes to credit rules required editing checkout. | Mixed responsibilities under the **Single Responsibility Principle (SRP)** | `Payment` owns the card prompts and payment decision. `PaymentCheckout` owns the stock check and completion of the purchase. |
+| The same checkout method checked stock and implemented the random credit decision. Changes to credit rules required editing checkout. | Mixed responsibilities under the **Single Responsibility Principle (SRP)** | `Payment` owns the card prompts and payment decision. `PaymentCheckout` handles confirmation and displays the result. `CheckoutService` owns catalogue and stock checks and completion of the purchase. |
 | `collectPaymentInformation()` printed a failure message for missing details and returned `void`. Checkout still ran the credit check and could create an order. | Correctness defect | Missing details produce a refusal before the credit check. Refusal preserves stock, the cart and order history. |
 | The checkout prompt and the card prompts each opened a scanner on `System.in`. | Shared input ownership | Both operations read through the scanner already used by `CustomerMenu`. |
 
@@ -84,8 +84,8 @@
 
 - **Insufficient stock.** The second item is unavailable. Both stock quantities and the cart are preserved, no order is created, and the gateway is skipped.
 - **Declined payment.** The gateway receives the payable total once. Stock, the cart and order history are preserved.
-- **Approved payment.** The gateway receives the payable total once, inventory decreases by the purchased quantity, one order is recorded, and the cart is cleared.
-- **Incomplete card details.** The parameterized test leaves the card number, expiration date or CVV empty. Each case returns refusal before the credit check runs.
+- **Approved payment.** For a positive total, the gateway receives the payable amount once, inventory decreases by the purchased quantity, one order is recorded, and the cart is cleared.
+- **Incomplete card details.** The parameterized test leaves the card number, expiration date or CVV empty or whitespace-only. Each case returns refusal before the credit check runs.
 - **Customer menu flow.** A scripted checkout with an empty card number returns to the cart menu and preserves purchase state.
 
 ## Extracting the checkout service (SRP and Facade)
@@ -93,7 +93,7 @@
 | Before | Principle or pattern | After |
 | --- | --- | --- |
 | Changing the confirmation prompt or the purchase rules required editing `PaymentCheckout.paymentMenu()`. | **SRP** and **Extract Class** | The menu owns the console interaction. The service owns the purchase rules. |
-| The menu coordinated stock checks, payment, inventory updates and order recording. | **Facade** | The menu calls `checkout(cart, customer)` once. The service validates all cart entries, requests payment and, on approval, deducts stock, records the order and clears the cart. |
+| The menu coordinated stock checks, payment, inventory updates and order recording. | **Facade** | The menu calls `checkout(cart, customer)` once. The service validates catalogue membership and stock for all cart entries, requests payment for a nonzero total and, on success, deducts stock, records the order and clears the cart. |
 
 **Verification.**
 
@@ -118,13 +118,38 @@
 | A product with no ratings divided by zero, so its average became `NaN`. | Missing boundary case | An unrated product keeps an average of 0. |
 | Two empty arrays passed the length check, then failed with an index error. | Missing input validation | Empty arrays are rejected with `IllegalArgumentException` before any access. |
 
-**Verification.** [ProductTest.java](../refactored/src/test/java/features/productManagement/ProductTest.java) and [CustomRandomGeneratorTest.java](../refactored/src/test/java/features/utilityClasses/CustomRandomGeneratorTest.java) are the original tests, ported unchanged. Both cases failed before the fix.
+**Verification.** [ProductTest.java](../refactored/src/test/java/features/productManagement/ProductTest.java) and [CustomRandomGeneratorTest.java](../refactored/src/test/java/features/utilityClasses/CustomRandomGeneratorTest.java) retain the original regression cases for these two boundaries. Both cases failed before the fix. `ProductTest` also includes the later product-validation tests.
+
+## Final validation and encapsulation fixes
+
+The following changes were introduced in commit `9f0b269`.
+
+| Before | Principle or defect | After |
+| --- | --- | --- |
+| Product construction and editing accepted negative prices and stock, and discounts above 100%. | Missing input validation | `Product` validates its constructor arguments and setters. Prices must be finite and non-negative, stock must be non-negative, and discounts must be finite and between 0 and 100 inclusive. The admin menu reports rejected changes. Invalid edits preserve the previous value. |
+| Removing a product from the catalogue left its object available in an existing cart. | Availability checked at the wrong boundary | `CheckoutService` receives the catalogue and checks membership before payment. A removed product returns `PRODUCT_REMOVED` with its label and preserves stock, the cart and history. |
+| The default credit simulation always declined a zero-total order. | Incorrect boundary behavior | A nonempty cart with a zero total completes after availability and stock checks, skips the payment gateway, records one order, reduces stock and clears the cart. |
+| Payment fields containing only spaces passed the empty-string check. | Missing input validation | `Payment` uses `isBlank()` for the card number, expiration date and CVV. Blank values are refused before the credit check. |
+| An empty filter result still opened rating and add-to-cart prompts. | **POLA** and unnecessary input | `ShoppingMenu` reports that no products match and returns before requesting a selection. |
+| Public cart-line mutators allowed callers outside the cart package to bypass the cart's stock checks. | Information hiding and encapsulation | Quantity and removal mutators in `CartProduct` are package-private. External callers use the operations on `Cart`. The order-history test now changes quantities through `Cart.increaseQuantity(...)`. |
+
+**Verification.** [ProductTest.java](../refactored/src/test/java/features/productManagement/ProductTest.java) checks invalid construction and preservation of values after rejected edits. [CheckoutServiceTest.java](../refactored/src/test/java/features/orderProcessing/CheckoutServiceTest.java) checks removed-product refusal and a fully discounted purchase, with a gateway that fails the test if called. [PaymentTest.java](../refactored/src/test/java/features/payment/PaymentTest.java) includes whitespace-only fields. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an empty filter result consumes no selection input. [OrderTest.java](../refactored/src/test/java/features/trasnactionHistory/OrderTest.java) verifies the order snapshot after a quantity change through the cart API. The complete Maven verification passes 175 cases.
+
+## Continuous Delivery CD
+
+| Before | Improvement | After |
+| --- | --- | --- |
+| CI uploaded the JAR as a workflow artifact. Publishing a version for download required a separate action. | Automated delivery | Added [release.yml](../.github/workflows/release.yml) in commit `4efa0f0`. Pushing a tag matching `v*` checks out that revision, installs Java 17 and runs `mvn -B -f refactored/pom.xml clean verify`. Successful verification is followed by publication of the JAR to GitHub Releases. |
+
+**Verification.** The workflow published [release v1.0.0](https://github.com/Patpoooot/eCommerceApp/releases/tag/v1.0.0) with `ecommerce-refactored-1.0-SNAPSHOT.jar` as a downloadable asset. The tag identifies the released revision, and Maven supplies the JAR filename.
 
 ## Complexity metrics
 
+These figures record the measurement before the final validation fixes in commit `9f0b269`. They describe the earlier refactored snapshot. The current 175-test result is recorded separately below.
+
 **Measured** with these definitions: cyclomatic complexity CC = decision points + 1, counting `if`, `for`, `while`, `case`, `catch`, `&&`, `||` and `?:`; WMC = the sum of CC over a class's methods. The same script counted `src/main/java` in both modules. Three methods were checked by hand: the original `FilteredProducts.filteredProducts` (14), `CustomerMenu.showShoppingPage` (12 before the extraction below) and the `ProductCategoryRegistry` constructor (9).
 
-| Measure | `originale` | `refactored` |
+| Measure | `originale` | Earlier `refactored` snapshot |
 | --- | ---: | ---: |
 | Classes | 20 | 42 |
 | Methods | 111 | 200 |
@@ -142,7 +167,7 @@
 | `PaymentCheckout` | 7 (2) | `PaymentCheckout`, `CheckoutService` | 5 (1), 7 (2) |
 | `App` | 5 (1) | `App`, `LoginMenu`, `Auth` | 2 (1), 25 (8), 9 (4) |
 
-**Reading.** Total WMC grows because the refactored code adds checks (stock, quantities, unknown IDs, empty input) and new classes (discount strategies, menus, `OrderLine`, `ConsoleBox`, `ProductView`, the password readers). The complexity of each method falls, and no method passes the warning level. The domain classes are now small: `Customer` went from 72 to 7 and `Admin` from 31 to 1, because the console flow moved into the menus. The largest class is now `CustomerMenu`, at WMC 31.
+**Reading of the recorded snapshot.** Total WMC grew because the refactored code adds checks (stock, quantities, unknown IDs, empty input) and new classes (discount strategies, menus, `OrderLine`, `ConsoleBox`, `ProductView`, the password readers). Average method complexity fell, and no method in that snapshot exceeded the warning level. The domain classes became smaller: `Customer` went from 72 to 7 and `Admin` from 31 to 1, because the console flow moved into the menus. The largest class in that measurement was `CustomerMenu`, at WMC 31.
 
 **Change made during measurement.** `showShoppingPage`, now in `ShoppingMenu`, was the last method above 10 (CC 12). Its menu loop moved into `readShoppingChoice()`, like `showWelcome()`, and the unreachable `default` branch and two unused variables were removed: CC 12 → 7. [CustomerMenuTest.java](../refactored/src/test/java/features/console/menu/CustomerMenuTest.java) checks that an invalid choice asks again.
 
@@ -158,6 +183,8 @@
 | Module | Tests run | Passed | Failed | Errors | Skipped |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | `originale` | 72 | 45 | 27 | 0 | 0 |
-| `refactored` | 167 | 167 | 0 | 0 | 0 |
+| `refactored` | 175 | 175 | 0 | 0 | 0 |
 
 All 27 original failures now have a passing equivalent in `refactored`.
+
+The refactored result was verified with `mvn -B -f refactored/pom.xml clean verify` at commit `0f22d6d` on 6 December 2026. The original row records the established baseline.
